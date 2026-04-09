@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>출근루틴</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0f0f0f;
+    --surface: #1a1a1a;
+    --surface2: #242424;
+    --border: rgba(255,255,255,0.08);
+    --accent: #00c896;
+    --accent-dim: rgba(0,200,150,0.12);
+    --text: #f0f0f0;
+    --text2: #888;
+    --text3: #555;
+    --done-bg: #141414;
+    --radius: 16px;
+  }
+
+  html, body {
+    min-height: 100vh;
+    background: var(--bg);
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(15,15,15,0.95);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    padding: 20px 20px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .topbar-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .app-title {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+
+  .date-label {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .progress-wrap {
+    margin-top: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .progress-track {
+    flex: 1;
+    height: 3px;
+    background: var(--surface2);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  .progress-count {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    min-width: 40px;
+    text-align: right;
+  }
+
+  .content {
+    padding: 12px 16px 100px;
+  }
+
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 16px 4px 8px;
+  }
+
+  .app-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 8px;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .app-card.done {
+    background: var(--done-bg);
+    border-color: transparent;
+    opacity: 0.45;
+  }
+
+  .app-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    border-radius: 2px 0 0 2px;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .app-card:not(.done):active::before { opacity: 1; }
+
+  .app-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    background: var(--surface2);
+  }
+
+  .app-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .app-name {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .app-desc {
+    font-size: 12px;
+    color: var(--text2);
+    margin-top: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .open-btn {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(0,200,150,0.2);
+    border-radius: 20px;
+    padding: 5px 12px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+
+  .open-btn:active { background: rgba(0,200,150,0.25); }
+
+  .check-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 1.5px solid var(--text3);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.4,0,0.2,1);
+    flex-shrink: 0;
+  }
+
+  .check-btn.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+    transform: scale(1.05);
+  }
+
+  .check-icon {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+
+  .check-btn.checked .check-icon { opacity: 1; }
+
+  .bottom-bar {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: rgba(15,15,15,0.97);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 12px 20px;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .bottom-stat {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .bottom-stat span {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .reset-btn {
+    font-size: 13px;
+    color: var(--text3);
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 7px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .reset-btn:active {
+    color: var(--text2);
+    border-color: var(--text3);
+  }
+
+  .empty-done {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text3);
+    font-size: 14px;
+  }
+
+  .all-done-banner {
+    background: var(--accent-dim);
+    border: 1px solid rgba(0,200,150,0.2);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 8px;
+  }
+
+  .all-done-banner .emoji { font-size: 28px; display: block; margin-bottom: 6px; }
+  .all-done-banner p { font-size: 14px; color: var(--accent); font-weight: 500; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-row">
+    <div class="app-title">출근루틴</div>
+    <div class="date-label" id="date-label"></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-count" id="progress-count">0/13</div>
+  </div>
+</div>
+
+<div class="content" id="content"></div>
+
+<div class="bottom-bar">
+  <div class="bottom-stat">오늘 <span id="done-count">0</span>개 완료</div>
+  <button class="reset-btn" onclick="resetAll()">초기화</button>
+</div>
+
+<script>
+const apps = [
+  { id:'gs25',     name:'GS25',      desc:'출첵 · 간식쿠폰',                      icon:'🏪', url:'https://play.google.com/store/apps/details?id=com.gsretail.gsmemberapp' },
+  { id:'cu',       name:'CU',         desc:'출첵 · 간식쿠폰',                      icon:'🏬', url:'https://play.google.com/store/apps/details?id=com.bgf.bgfretail' },
+  { id:'emart24',  name:'이마트24',   desc:'출첵 · 간식쿠폰',                      icon:'🛒', url:'https://play.google.com/store/apps/details?id=com.shinsegae.emart24' },
+  { id:'polcent',  name:'폴센트',     desc:'출첵 · 퀴즈 · 행운번호 · 쿠팡',       icon:'💰', url:'https://play.google.com/store/apps/details?id=com.polcent.android' },
+  { id:'boseong',  name:'보성몰',     desc:'출첵 · 보성특산물 교환',               icon:'🍵', url:'https://play.google.com/store/apps/details?id=com.boseong.mall' },
+  { id:'chef',     name:'셰프의찬',   desc:'출첵 · 반찬',                          icon:'🍱', url:'https://play.google.com/store/apps/details?id=com.chefchan' },
+  { id:'shumaker', name:'슈마커',     desc:'출첵 · 월 6,000원',                   icon:'👟', url:'https://play.google.com/store/apps/details?id=com.shumaker.app' },
+  { id:'bithumb',  name:'빗썸',       desc:'출첵 · 룰렛 · 시세맞추기 · 월 5,000원', icon:'📈', url:'https://play.google.com/store/apps/details?id=com.btckorea.bithumb' },
+  { id:'toss',     name:'토스',       desc:'출첵 · 행운퀴즈 · 행운복권 · 월 5,000원', icon:'💙', url:'https://play.google.com/store/apps/details?id=viva.republica.toss' },
+  { id:'kakaopay', name:'카카오페이', desc:'출첵 · 복권 · 만보기 · 게임',         icon:'💛', url:'https://play.google.com/store/apps/details?id=com.kakaopay.app' },
+  { id:'samsung',  name:'삼성카드',   desc:'출첵 · 빙고 · 룰렛 · 모니머니 교환', icon:'💳', url:'https://play.google.com/store/apps/details?id=com.samsungcard.attendant' },
+  { id:'tiktok',   name:'틱톡 라이트', desc:'출첵 · 영상시청 · 이벤트 주목',      icon:'🎵', url:'https://play.google.com/store/apps/details?id=com.zhiliaoapp.musically.go' },
+  { id:'monimo',   name:'모니모',     desc:'문제 · 기상 · 영어 · 월 2,000원',    icon:'🟢', url:'https://play.google.com/store/apps/details?id=com.samsung.android.monimo' },
+];
+
+function getTodayKey() {
+  const d = new Date();
+  return `checklist_${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`;
+}
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(getTodayKey()) || '{}'); } catch(e) { return {}; }
+}
+
+function saveState(s) {
+  try { localStorage.setItem(getTodayKey(), JSON.stringify(s)); } catch(e) {}
+}
+
+let state = loadState();
+
+function toggleCheck(id) {
+  state[id] = !state[id];
+  saveState(state);
+  render();
+}
+
+function resetAll() {
+  if (confirm('오늘 체크를 모두 초기화할까요?')) {
+    state = {};
+    saveState(state);
+    render();
+  }
+}
+
+function render() {
+  const todo = apps.filter(a => !state[a.id]);
+  const done = apps.filter(a => state[a.id]);
+  const total = apps.length;
+  const doneCount = done.length;
+  const pct = Math.round(doneCount / total * 100);
+
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-count').textContent = `${doneCount}/${total}`;
+  document.getElementById('done-count').textContent = doneCount;
+
+  let html = '';
+
+  if (doneCount === total) {
+    html += `<div class="all-done-banner"><span class="emoji">🎉</span><p>오늘 모두 완료했어요!</p></div>`;
+  }
+
+  if (todo.length > 0) {
+    html += `<div class="section-label">할 것 · ${todo.length}</div>`;
+    todo.forEach(app => {
+      html += `
+      <div class="app-card">
+        <div class="app-icon">${app.icon}</div>
+        <div class="app-info">
+          <div class="app-name">${app.name}</div>
+          <div class="app-desc">${app.desc}</div>
+        </div>
+        <div class="card-actions">
+          <a class="open-btn" href="${app.url}" target="_blank">열기</a>
+          <button class="check-btn" onclick="toggleCheck('${app.id}')">
+            <svg class="check-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M2.5 7L5.5 10L11.5 4" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>`;
+    });
+  }
+
+  if (done.length > 0) {
+    html += `<div class="section-label">완료 · ${done.length}</div>`;
+    done.forEach(app => {
+      html += `
+      <div class="app-card done">
+        <div class="app-icon">${app.icon}</div>
+        <div class="app-info">
+          <div class="app-name">${app.name}</div>
+          <div class="app-desc">${app.desc}</div>
+        </div>
+        <div class="card-actions">
+          <button class="check-btn checked" onclick="toggleCheck('${app.id}')">
+            <svg class="check-icon" width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M2.5 7L5.5 10L11.5 4" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </div>
+      </div>`;
+    });
+  }
+
+  document.getElementById('content').innerHTML = html;
+}
+
+const now = new Date();
+const days = ['일','월','화','수','목','금','토'];
+document.getElementById('date-label').textContent =
+  `${now.getMonth()+1}월 ${now.getDate()}일 (${days[now.getDay()]})`;
+
+render();
+</script>
+</body>
+</html>

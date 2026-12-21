@@ -1,0 +1,10 @@
+# NEON ORB — robots.txt
+# ------------------------------------------------------------
+# 참고: 크롤러는 도메인 루트(https://sens2076-coder.github.io/robots.txt)의
+# robots.txt만 읽습니다. 이 파일은 게임 폴더용 참고 템플릿이며,
+# 필요할 때 도메인 루트 robots.txt 내용에 아래 규칙을 합쳐 주세요.
+# ------------------------------------------------------------
+User-agent: *
+Allow: /apptech/orb-merge/
+
+Sitemap: https://sens2076-coder.github.io/apptech/orb-merge/sitemap.xml

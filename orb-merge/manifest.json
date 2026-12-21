@@ -1,0 +1,16 @@
+{
+  "name": "NEON ORB — 네온 오브 머지",
+  "short_name": "NEON ORB",
+  "description": "같은 숫자끼리 합쳐 11단계 프리즘 오브에 도전하는 한 판 1분 캐주얼 웹게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#05050f",
+  "theme_color": "#06061a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

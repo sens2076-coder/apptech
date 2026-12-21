@@ -254,16 +254,20 @@
   }
 
   // ---------------- Orb sprites (pre-rendered) ----------------
-  var SPRITE_SS = 2.5;
   var SPRITE_PAD = 22;
   var sprites = [];
+  var spriteScale = 0;
 
-  function buildSprites() {
-    if (sprites.length) return;
+  // 현재 화면 배율(device px per logical px)에 맞춰 스프라이트를 미리 렌더링 → drawImage 1:1 블릿으로 빠름
+  function buildSprites(pxScale) {
+    var ss = Math.max(0.5, pxScale || 1);
+    if (sprites.length && Math.abs(ss - spriteScale) < 0.02) return;
+    spriteScale = ss;
+    sprites = [];
     for (var t = 0; t <= MAX_TIER; t++) {
       var r = TIER_R[t];
       var sizeL = (r + SPRITE_PAD) * 2;
-      var px = Math.ceil(sizeL * SPRITE_SS);
+      var px = Math.max(16, Math.ceil(sizeL * ss));
       var c = document.createElement('canvas');
       c.width = px;
       c.height = px;
@@ -931,6 +935,7 @@
       canvas.height = ph;
     }
     scale = canvas.width / WORLD.W;
+    buildSprites(scale);
     buildBackground();
   }
 
@@ -1153,11 +1158,12 @@
     g.fillText('SCORE', 26, 24);
 
     g.font = '900 31px ' + FONT_STACK;
+    var scoreTxt = formatNum(Math.round(game.scoreShown));
+    g.fillStyle = 'rgba(99, 102, 241, 0.55)';
+    g.fillText(scoreTxt, 26.5, 56.5);
+    g.fillText(scoreTxt, 23.5, 53.5);
     g.fillStyle = '#ffffff';
-    g.shadowColor = 'rgba(99, 102, 241, 0.9)';
-    g.shadowBlur = 14;
-    g.fillText(formatNum(Math.round(game.scoreShown)), 25, 55);
-    g.shadowBlur = 0;
+    g.fillText(scoreTxt, 25, 55);
 
     g.font = '700 11px ' + FONT_STACK;
     g.fillStyle = 'rgba(148, 163, 184, 0.85)';
@@ -1187,11 +1193,11 @@
       g.scale(cs, cs);
       g.textAlign = 'center';
       g.font = '900 19px ' + FONT_STACK;
+      g.fillStyle = 'rgba(251, 191, 36, 0.55)';
+      g.fillText('COMBO x' + game.combo, 1.5, 1.5);
+      g.fillText('COMBO x' + game.combo, -1.5, -1.5);
       g.fillStyle = '#fde047';
-      g.shadowColor = 'rgba(251, 191, 36, 0.9)';
-      g.shadowBlur = 16;
       g.fillText('COMBO x' + game.combo, 0, 0);
-      g.shadowBlur = 0;
       var w = 64;
       var p = clamp(game.comboTimer / COMBO_WINDOW, 0, 1);
       g.fillStyle = 'rgba(255,255,255,0.14)';
@@ -1207,9 +1213,10 @@
       g.save();
       g.textAlign = 'center';
       g.font = '900 15px ' + FONT_STACK;
+      g.fillStyle = 'rgba(239, 68, 68, ' + (blink * 0.6).toFixed(3) + ')';
+      g.fillText('⚠ DANGER', 201.5, 73.5);
+      g.fillText('⚠ DANGER', 198.5, 70.5);
       g.fillStyle = 'rgba(248, 113, 113, ' + blink.toFixed(3) + ')';
-      g.shadowColor = 'rgba(239, 68, 68, 0.9)';
-      g.shadowBlur = 12;
       g.fillText('⚠ DANGER', 200, 72);
       g.restore();
     }
@@ -1454,7 +1461,6 @@
 
   // ---------------- Init ----------------
   function init() {
-    buildSprites();
     updateSoundBtn();
     bindUI();
     enterReady();

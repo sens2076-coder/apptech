@@ -55,7 +55,8 @@
     var r = Math.round(a.r + (b.r - a.r) * t);
     var g = Math.round(a.g + (b.g - a.g) * t);
     var bl = Math.round(a.b + (b.b - a.b) * t);
-    return 'rgb(' + r + ',' + g + ',' + bl + ')';
+    function h2(n) { var s = n.toString(16); return s.length < 2 ? '0' + s : s; }
+    return '#' + h2(r) + h2(g) + h2(bl);
   }
   function lighten(hex, t) { return mixHex(hex, '#ffffff', t); }
   function darken(hex, t) { return mixHex(hex, '#05051a', t); }

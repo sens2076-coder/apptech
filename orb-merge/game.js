@@ -1367,6 +1367,7 @@
   canvas.addEventListener('contextmenu', function (ev) { ev.preventDefault(); });
 
   window.addEventListener('keydown', function (ev) {
+    if (ev.ctrlKey || ev.metaKey || ev.altKey) return; // 브라우저 단축키(Ctrl+M 등)는 건드리지 않음
     if (helpOpen) {
       if (ev.key === 'Escape' || ev.key === 'Enter' || ev.key === ' ') {
         ev.preventDefault();

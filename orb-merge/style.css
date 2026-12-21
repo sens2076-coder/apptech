@@ -506,6 +506,8 @@ kbd {
 
 @media (min-width: 960px) and (min-height: 540px) {
   .side { display: flex; }
+  /* 스테이지와 사이드 패널을 한 덩어리로 가운데 정렬 */
+  .stage-wrap { flex: 0 1 560px; }
 }
 
 /* ---------------- Ad zone (fixed, separate from playfield) ---------------- */

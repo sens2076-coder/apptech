@@ -77,4 +77,5 @@ cd orb-merge && python3 -m http.server 8080
 ```
 
 ## QA용 상태 확인
-브라우저 콘솔에서 `window.NeonOrb.getState()`로 현재 점수·상태·오브 수 등을 읽을 수 있습니다(읽기 전용, 게임 조작에는 관여하지 않음).
+브라우저 콘솔에서 `window.NeonOrb.getState()`로 현재 점수·상태·오브 수 등을 읽을 수 있습니다.
+검증용으로 `window.NeonOrb.qaPlaceOrb(tier, x, y)`가 있어 게임오버·이어하기 같은 상태 전환을 빠르게 재현할 수 있습니다(평소 플레이에는 쓰지 않으며 UI에도 노출되지 않음).

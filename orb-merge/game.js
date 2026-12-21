@@ -527,6 +527,8 @@
     if (game.score > game.best) {
       // 라이브 최고점 갱신은 게임오버 때 저장하되 HUD BEST 는 즉시 반영
       game.best = game.score;
+      var sideBest = document.getElementById('side-best');
+      if (sideBest) sideBest.textContent = formatNum(game.best);
     }
   }
 
@@ -1491,6 +1493,17 @@
         dropCooldown: Math.round(game.dropCooldown * 100) / 100,
         queue: game.queue.slice()
       };
+    },
+    // QA/검증용: 지정 위치에 오브를 배치합니다. (UI에 노출되지 않으며 점수에 관여하지 않음)
+    qaPlaceOrb: function (tier, x, y) {
+      if (game.state !== 'playing') return false;
+      var t = clamp(tier | 0, 0, MAX_TIER);
+      var ox = clamp(Number(x) || WORLD.W / 2, JAR.left + TIER_R[t], JAR.right - TIER_R[t]);
+      var oy = clamp(Number(y) || SPAWN_Y, -200, JAR.bottom - TIER_R[t]);
+      var orb = makeOrb(t, ox, oy, 0, 0);
+      orb.spawnAnim = 1;
+      game.orbs.push(orb);
+      return true;
     }
   };
 

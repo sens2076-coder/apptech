@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>경성 독립투사 — 1928 경성 누아르 잠입·추격 액션</title>
+<meta name="description" content="1928년 밤의 경성. 종로 안가에서 지령을 받고, 순사의 시야를 피해 총독부 보안관청의 기밀 명부를 탈취하라. 전차가 달리는 종로 거리, 자동차 추격전까지 — PC·모바일 무료 웹게임.">
+<meta name="keywords" content="경성 독립투사, 경성, 1928, 웹게임, 무료 게임, GTA, 탑다운, 잠입, 추격전, 누아르, 캔버스 게임">
+<meta name="author" content="sens2076-coder">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#070a14">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://sens2076-coder.github.io/apptech/gyeongseong/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="경성 독립투사">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://sens2076-coder.github.io/apptech/gyeongseong/">
+<meta property="og:title" content="경성 독립투사 — 1928 경성 누아르 잠입·추격 액션">
+<meta property="og:description" content="1928년 밤의 경성. 전차가 달리는 종로, 순사의 시야 원뿔을 피해 기밀 명부를 탈취하고 자동차로 추격을 따돌려라.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="경성 독립투사 — 1928 경성 누아르 액션">
+<meta name="twitter:description" content="탑다운 1928 경성 오픈월드 잠입·추격 활극. PC·모바일 무료 웹게임.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="경성 독립투사">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+
+  <!-- 게임 캔버스 -->
+  <canvas id="game" aria-label="경성 독립투사 게임 화면"></canvas>
+
+  <!-- HUD -->
+  <div id="hud" class="hud" aria-hidden="true">
+    <div class="hud-left">
+      <div class="mission-chip"><span id="chapter">제1장</span><span class="chip-sep">|</span><span id="mission-title">비밀문서 탈취</span></div>
+      <div id="objective" class="objective">지령을 기다리는 중</div>
+      <div class="meta-row"><span id="timer">00:00</span><span class="dot">·</span><span id="area">종로</span></div>
+    </div>
+
+    <div class="hud-center">
+      <div id="wanted" class="wanted">
+        <div class="lamps"><span class="lamp"></span><span class="lamp"></span><span class="lamp"></span></div>
+        <div class="wanted-text"><span id="wanted-label">잠행 중</span></div>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="minimap-wrap"><canvas id="minimap" width="176" height="176"></canvas></div>
+      <div class="hud-buttons">
+        <button id="btn-pause" class="icon-btn" type="button" aria-label="일시정지" title="일시정지 (P)">⏸</button>
+        <button id="btn-mute" class="icon-btn" type="button" aria-label="효과음 켜기/끄기" title="효과음 (M)">🔊</button>
+      </div>
+    </div>
+
+    <div class="hud-bottom-left">
+      <div class="vital">
+        <span class="vital-icon">✚</span>
+        <div class="bar"><i id="health-fill"></i></div>
+        <span id="health-num">100</span>
+      </div>
+      <div class="items">
+        <span class="item" id="ammo-item"><b>◉</b><span id="ammo">12</span><small>탄약</small></span>
+        <span class="item" id="smoke-item"><b>☁</b><span id="smoke">3</span><small>연막</small></span>
+      </div>
+    </div>
+
+    <div id="prompt" class="prompt hidden"><kbd id="prompt-key">E</kbd><span id="prompt-text"></span></div>
+    <div id="toast" class="toast"></div>
+    <div id="chapter-banner" class="chapter-banner hidden">
+      <div class="cb-chapter" id="cb-chapter">제1장</div>
+      <div class="cb-title" id="cb-title">비밀문서 탈취</div>
+      <div class="cb-sub" id="cb-sub"></div>
+    </div>
+  </div>
+
+  <!-- 모바일 터치 조작 -->
+  <div id="touch" class="touch" aria-hidden="true">
+    <div id="joy" class="joy"><div id="joy-knob" class="joy-knob"></div></div>
+    <div class="touch-buttons">
+      <button id="tb-interact" class="tbtn tb-interact" type="button"><span>탑승</span><small>E</small></button>
+      <button id="tb-dash" class="tbtn tb-dash" type="button"><span>대시</span><small>구르기</small></button>
+      <button id="tb-smoke" class="tbtn tb-smoke" type="button"><span>연막</span><small>3</small></button>
+      <button id="tb-fire" class="tbtn tb-fire" type="button"><span>사격</span><small>◉</small></button>
+    </div>
+  </div>
+
+  <!-- 타이틀 화면 -->
+  <section id="title-screen" class="overlay title-screen">
+    <div class="title-vignette"></div>
+    <div class="title-inner">
+      <div class="title-kicker">1928 · 경성 · 자정 무렵</div>
+      <h1 class="title-logo"><span class="seal" aria-hidden="true">密令</span><span class="logo-text">경성 독립투사</span></h1>
+      <p class="title-sub">밤의 총독부 — 탑다운 잠입·추격 활극</p>
+      <p class="title-desc">전차가 딸랑이던 종로. 순사의 시야를 피해 총독부의 기밀을 빼내고, 밤의 경성을 가로질러 자취를 감춰라.</p>
+
+      <div class="mission-select" id="mission-select">
+        <button class="mission-card" type="button" data-mission="1">
+          <span class="mc-no">제1장</span>
+          <span class="mc-title">비밀문서 탈취</span>
+          <span class="mc-desc">안가에서 지령 수령 → 보안관청 별관 금고 → 안가 복귀</span>
+          <span class="mc-record" data-record="1">미완료</span>
+        </button>
+        <button class="mission-card" type="button" data-mission="2">
+          <span class="mc-no">제2장</span>
+          <span class="mc-title">전단지 살포</span>
+          <span class="mc-desc">경성역 광장 · 파고다공원 입구 · 종로 사거리 3곳 살포</span>
+          <span class="mc-record" data-record="2">잠김</span>
+        </button>
+        <button class="mission-card" type="button" data-mission="3">
+          <span class="mc-no">제3장</span>
+          <span class="mc-title">경성역 탈출 추격전</span>
+          <span class="mc-desc">클래식 자동차 탈취 → 순찰차 따돌리고 탈출 지점 돌파</span>
+          <span class="mc-record" data-record="3">잠김</span>
+        </button>
+      </div>
+
+      <div class="title-actions">
+        <button id="btn-start" class="btn primary" type="button">▶ 제1장 시작</button>
+        <button id="btn-howto" class="btn ghost" type="button">조작 안내</button>
+      </div>
+
+      <div class="records" id="records-line">완료 0 / 3 · 최고 점수 0 · 최단 기록 —</div>
+    </div>
+    <div class="title-foot">비살상 활극 — 총격은 ‘제압·기절’로 표현됩니다. · WASD 이동 · E 상호작용 · Space 구르기 · J 사격 · Q 연막</div>
+  </section>
+
+  <!-- 조작 안내 모달 -->
+  <section id="howto-modal" class="overlay modal hidden" role="dialog" aria-label="조작 안내">
+    <div class="modal-card">
+      <h2>조작 안내</h2>
+      <div class="howto-grid">
+        <div>
+          <h3>데스크톱</h3>
+          <ul class="keylist">
+            <li><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> / 방향키 — 이동·운전</li>
+            <li><kbd>Shift</kbd> — 전력질주 (발각되기 쉬움)</li>
+            <li><kbd>E</kbd> / <kbd>F</kbd> — 상호작용 · 탑승/하차 · 탈취</li>
+            <li><kbd>Space</kbd> — 구르기 회피 / 차량 브레이크·드리프트</li>
+            <li><kbd>J</kbd> / 마우스 왼쪽 — 권총 제압 사격</li>
+            <li><kbd>Q</kbd> / 마우스 오른쪽 — 연막탄</li>
+            <li><kbd>P</kbd> / <kbd>Esc</kbd> — 일시정지 · <kbd>M</kbd> — 음소거</li>
+          </ul>
+        </div>
+        <div>
+          <h3>모바일</h3>
+          <ul class="keylist">
+            <li>왼쪽 아래 <b>조이스틱</b> — 이동·운전</li>
+            <li><b>탑승</b> — 상호작용 · 탑승/하차</li>
+            <li><b>대시</b> — 구르기 회피 / 차량 브레이크</li>
+            <li><b>연막</b> — 연막탄 투척 (순사 시야 차단)</li>
+            <li><b>사격</b> — 가까운 순사를 자동 조준해 제압</li>
+          </ul>
+        </div>
+      </div>
+      <div class="howto-tips">
+        <h3>밤의 경성에서 살아남는 법</h3>
+        <ul>
+          <li>순사 앞 <b>노란 부채꼴 시야</b>에 들어가거나 뛰면 의심이 차오릅니다. 시야가 다 차면 호각이 울리고 수배가 오릅니다.</li>
+          <li><b>연막</b> 안에 몸을 숨기면 순사가 당신을 보지 못합니다. 건물·담장·상자·전차도 시야를 막습니다.</li>
+          <li>수배 중에도 순사 시야에서 <b>10초 안팎</b> 벗어나면 수배 단계가 내려가고, 모두 풀리면 추격이 끊깁니다.</li>
+          <li><b>종로 안가</b>에 들어가면 체력이 회복되고 탄약·연막이 보급됩니다.</li>
+          <li>전차 선로 위로 차를 몰면 위험합니다. 전차는 시야도 가려 줍니다.</li>
+        </ul>
+      </div>
+      <button id="btn-howto-close" class="btn primary" type="button">닫기</button>
+    </div>
+  </section>
+
+  <!-- 일시정지 -->
+  <section id="pause-screen" class="overlay hidden">
+    <div class="modal-card small">
+      <div class="kicker">일시정지</div>
+      <h2 id="pause-title">비밀문서 탈취</h2>
+      <p class="pause-desc">잠시 숨을 고르는 중입니다.</p>
+      <div class="modal-actions">
+        <button id="btn-resume" class="btn primary" type="button">▶ 계속하기</button>
+        <button id="btn-pause-retry" class="btn" type="button">↻ 재시작</button>
+        <button id="btn-pause-title" class="btn ghost" type="button">타이틀</button>
+      </div>
+      <p class="mini-note">P / Esc 로도 계속할 수 있습니다.</p>
+    </div>
+  </section>
+
+  <!-- 결과 -->
+  <section id="result-screen" class="overlay hidden">
+    <div class="modal-card result-card">
+      <div id="result-kicker" class="kicker">임무 성공</div>
+      <h2 id="result-title">비밀문서 탈취</h2>
+      <p id="result-desc" class="pause-desc"></p>
+      <div class="result-stats" id="result-stats"></div>
+      <div id="result-record" class="result-record"></div>
+      <div class="modal-actions">
+        <button id="btn-retry" class="btn" type="button">↻ 재도전</button>
+        <button id="btn-next" class="btn primary" type="button">다음 장 →</button>
+        <button id="btn-result-title" class="btn ghost" type="button">타이틀</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="fatal" class="fatal hidden"></div>
+</div>
+<script type="module" src="js/game.js?v=1"></script>
+<noscript><div style="color:#e6d8b8;background:#0a0e1a;padding:24px;font-family:sans-serif">이 게임을 즐기려면 JavaScript가 필요합니다.</div></noscript>
+</body>
+</html>

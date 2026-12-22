@@ -2,8 +2,8 @@
 //  경성 독립투사 — 1928 경성 누아르 탑다운 잠입·추격 활극
 //  part 1: 코어 · 입력 · 기록 · 미니맵
 // ═══════════════════════════════════════════════════════════════
-import { AudioEngine, clamp } from './audio.js?v=2';
-import * as W from './world.js?v=2';
+import { AudioEngine, clamp } from './audio.js?v=3';
+import * as W from './world.js?v=3';
 
 const POI = W.POI;
 const PLAYER_R = 12;
@@ -750,7 +750,7 @@ function collideCars() {
       a.x -= nx * pen; a.y -= ny * pen; b.x += nx * pen; b.y += ny * pen;
       const va = a.vx * nx + a.vy * ny, vb = b.vx * nx + b.vy * ny;
       if (va - vb > 0) {
-        const imp = (va - vb) * 0.9;
+        const imp = (va - vb) * 0.55;
         a.vx -= nx * imp; a.vy -= ny * imp; b.vx += nx * imp; b.vy += ny * imp;
         const pc = (a === player.inCar) ? b : ((b === player.inCar) ? a : null);
         if (pc && pc.isPolice && pc.ramCd <= 0 && Math.abs(va - vb) > 70) {
@@ -1979,6 +1979,7 @@ function failText(reason) {
 function finishMission(success, reason) {
   if (G.state !== 'playing') return;
   G.state = 'result';
+  document.body.classList.remove('playing');
   audio.stopEngine();
   el.prompt.classList.add('hidden');
   const timeSec = G.time;
@@ -2057,6 +2058,7 @@ function startMission(n) {
   resetWorld(n);
   initMissionState(n);
   G.state = 'playing';
+  document.body.classList.add('playing');
   G.result = null;
   resetHudCache();
   el.titleScreen.classList.add('hidden');
@@ -2089,6 +2091,7 @@ function startSelected() {
 
 function gotoTitle() {
   G.state = 'title';
+  document.body.classList.remove('playing');
   audio.stopEngine();
   el.hud.classList.add('hidden');
   el.pauseScreen.classList.add('hidden');
@@ -2105,11 +2108,13 @@ function gotoTitle() {
 function togglePause(pause) {
   if (G.state === 'playing' && pause) {
     G.state = 'paused';
+    document.body.classList.remove('playing');
     $('pause-title').textContent = mission ? mission.title : '';
     el.pauseScreen.classList.remove('hidden');
     audio.stopEngine();
   } else if (G.state === 'paused' && !pause) {
     G.state = 'playing';
+    document.body.classList.add('playing');
     el.pauseScreen.classList.add('hidden');
     if (player.inCar) audio.startEngine();
     lastNow = 0;

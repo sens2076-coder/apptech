@@ -14,6 +14,11 @@
 | `heroes.js` | **영웅 10인 커스텀 벡터 초상**(`drawHeroArt`) + **하위 등급 15종 아바타**(`drawGradeAvatar`) + 태극기/태극/월계관 드로잉 |
 | `audio.js` | Web Audio API 합성 효과음(영입·합성·사격·마법·영웅별 필살기 10종·보스 경보/격퇴·광복 팡파레 등) |
 | `favicon.svg` | 앱 아이콘 |
+| `ads.config.js` | **수익화 중앙 설정** — 광고 제공자(`none`/`adfit`/`adsense`), 배너 ID, GA4 측정 ID, 리워드 설정 |
+| `ads.js` | 하단 배너 로더(AdFit/AdSense) · `?adpreview=1` 미리보기 · `window.DongnipAds.showRewarded(kind)` 리워드 훅 · `trackEvent` 계측 |
+| `privacy.html` | 개인정보처리방침 (localStorage·쿠키·AdSense/AdFit 안내·문의처) |
+| `MONETIZATION.md` | 광고 발급·적용·앱/미니앱 리워드 경로·포털 전략 실행 가이드 |
+| `og-image.png` | 카카오톡·스레드·X 공유 카드(1200×630) |
 
 ## 1. 1905~1945 연표 스토리 · 보스전
 
@@ -77,9 +82,17 @@
 ## 5. 저장 · QA 훅
 
 - `localStorage` 키 **`dongnip_merge_v2`**: `maxChapter`, `bestScore`, `cleared[4]`, `codex`(25칸), `muted`, `autoUlt`, `endingSeen`, `prologueSeen`.
-- `window.DongnipMerge`: `getState()`, `start(chapter, autoBegin)`, `openPrologue()`, `recruit()`, `tidy()`, `merge(a,b)`, `pickCard(i)`, `useTeamUlt()`, `castUlt(target)`, `castHeroUlt(heroId)`, `continueCut()`, `openCodex()`, `selectCodex(kind, a, b)`, `previewUlt(heroId)`, `endPreview()`, `toggleAuto()`
+- `window.DongnipMerge`: `getState()`, `start(chapter, autoBegin)`, `openPrologue()`, `recruit()`, `tidy()`, `merge(a,b)`, `pickCard(i)`, `useTeamUlt()`, `castUlt(target)`, `castHeroUlt(heroId)`, `continueCut()`, `openCodex()`, `selectCodex(kind, a, b)`, `previewUlt(heroId)`, `endPreview()`, `toggleAuto()`, `shareResult(kind)`, `requestReward(kind)`, `ads()`
 - `debug.*`: `addGold(n)`, `setGold(n)`, `setHp(n)`, `fillTeam()`, `fillUlt(target)`, `grant(role, grade, heroId, cell)`, `grantHero(heroId, cell, ult)`, `unlockAllCodex()`, `spawnAt(type, dist)`, `spawnPack(list)`, `jumpToWave(w)`, `jumpToBoss(which)`, `killBoss()`, `damageBoss(n)`, `killAllEnemies()`, `clearWaveNow()`, `setSpeed(v)`, `resetSave()`
+
+## 6. 수익화 (광고 · 리워드 · 공유)
+
+- 설정은 전부 `ads.config.js` 한 곳. 기본 `provider: 'none'` → 하단 배너 높이 0(게임 화면 최대화), 가짜 광고·빈 박스 없음.
+- `?adpreview=1` → 실제 광고 없이 하단 320×50 배너 자리 레이아웃 미리보기. `?addemo=1` → 리워드 데모.
+- 리워드 훅 3종: 패배 화면 「광고 보고 이어하기(근거지 HP 50%)」 · HUD/일시정지 「긴급 군자금」 · 작전 지령 「다시 뽑기」. `window.DongnipAds.showRewarded(kind)` 가 `true`를 돌려주면 보상 지급.
+- 결과 공유: 광복 엔딩·패배 화면의 「결과 공유하기」 → 모바일 `navigator.share` 우선, 아니면 클립보드 복사.
+- 상세 절차는 `MONETIZATION.md` 참고.
 
 ## 수정 시
 
-`index.html`의 `style.css?v=`, `game.js?v=`, 그리고 `game.js` 안의 `./audio.js?v=`, `./heroes.js?v=` 번호를 함께 올려 GitHub Pages 캐시를 갱신하세요.
+`index.html`의 `style.css?v=`, `game.js?v=`, 그리고 `game.js` 안의 `./audio.js?v=`, `./heroes.js?v=`, `./ads.js?v=`, `./ads.config.js?v=`(ads.js·privacy.html) 번호를 함께 올려 GitHub Pages 캐시를 갱신하세요.

@@ -1,10 +1,14 @@
 // 독립군 머지 v2: 영웅전 — 1905~1945 겨레의 머지 디펜스
 // 순수 HTML5 Canvas + DOM + Web Audio. 외부 라이브러리 0.
-import { Sfx } from './audio.js?v=11';
+import { Sfx } from './audio.js?v=12';
 import {
   ROLES, ROLE_KEYS, HEROES, HERO_LIST, HEROES_BY_ROLE, GRADE_TITLES, GRADE_NAMES,
   drawHeroArt, drawGradeAvatar, drawTaegeuk, drawTaegeukgi,
-} from './heroes.js?v=11';
+} from './heroes.js?v=12';
+import { initAds, trackEvent, rewardsHidden } from './ads.js?v=12';
+
+const SHARE_URL = 'https://sens2076-coder.github.io/apptech/dongnip-merge/';
+const TOTAL_CODEX = ROLE_KEYS.length * 3 + HERO_LIST.length;
 
 const sfx = new Sfx();
 
@@ -184,7 +188,7 @@ const CHAPTERS = [
     briefing: [
       ['해설', '1920년대, 만주 벌판과 경성 시가. 총을 든 독립군과 의열단이 함께 일어섰다.'],
       ['해설', '1923년 1월 — 김상옥이 종로경찰서에 폭탄을 던지고 시내에서 총격전을 벌였다.'],
-      ['해설', '같은 해 6월 봉오동, 10월 청산리 — 독립군은 잇달아 일본군을 무찔렀다.'],
+      ['해설', '1920년 6월 봉오동, 10월 청산리 — 독립군은 잇달아 일본군을 무찔렀다.'],
       ['지령', '"이번엔 전투다. 큰 웨이브를 막아내고 지휘관을 꺾어라!"'],
     ],
     events: [
@@ -214,7 +218,7 @@ const CHAPTERS = [
     briefing: [
       ['해설', '1930년대. 의열단의 폭탄이 상하이와 도쿄를 흔들고, 만주에서는 한·중 연합군이 싸운다.'],
       ['해설', '1932년 4월 29일 — 윤봉길이 상하이 훙커우 공원에 도시락 폭탄을 던졌다.'],
-      ['해설', '남자현은 피로 혈서를 썼고, 1936년 베를린에서는 손기정이 일장기를 가린 채 달렸다.'],
+      ['해설', '남자현은 피로 혈서를 썼고, 1936년 베를린에서는 손기정이 마라톤 금메달을 차지했다.'],
       ['지령', '"한·중 연합군의 매복이 기다린다. 대전자령에서 수색대를 끝장내라!"'],
     ],
     events: [
@@ -430,11 +434,20 @@ function setTxt(id, v) {
 }
 
 let toastTimer = 0;
+function placeToast() {
+  const t = el('toast');
+  if (!t) return;
+  const c = el('coach');
+  // 코치 배너가 떠 있으면 토스트를 그 아래로 내려 겹치지 않게 한다
+  if (c && !c.classList.contains('hidden')) t.style.top = Math.round(c.offsetTop + c.offsetHeight + 6) + 'px';
+  else t.style.top = '';
+}
 function showToast(msg, dur = 1900) {
   const t = el('toast');
   if (!t) return;
   t.innerHTML = msg;
   t.classList.remove('hidden', 'pop');
+  placeToast();
   void t.offsetWidth;
   t.classList.add('pop');
   clearTimeout(toastTimer);
@@ -446,8 +459,12 @@ function coach(msg, dur = 6) {
   c.innerHTML = msg;
   c.classList.remove('hidden');
   S.coachT = dur;
+  placeToast();
 }
-function hideCoach() { const c = el('coach'); if (c) c.classList.add('hidden'); S.coachT = 0; }
+function hideCoach() {
+  const c = el('coach'); if (c) c.classList.add('hidden'); S.coachT = 0;
+  const t = el('toast'); if (t) t.style.top = '';
+}
 
 const MAIN_OVERLAYS = ['ov-title', 'ov-brief', 'ov-cut', 'ov-card', 'ov-pause', 'ov-result', 'ov-ending', 'ov-prologue'];
 function setMainOverlay(id) {
@@ -471,6 +488,7 @@ function resetRun() {
   S.skillCoach = false; S.mergeCoach = false; S.ultCoach = false; S.coachT = 0; hideCoach();
   S.syn = { count: { warrior: 0, archer: 0, control: 0, mage: 0, summon: 0 }, active: { warrior: false, archer: false, control: false, mage: false, summon: false }, all: false };
   S.cutin = null; S.ultsCast = {}; S.lastUlt = null;
+  S.resultKind = null;
   hideBossAlert();
   const bb = el('boss-bar'); if (bb) bb.classList.add('hidden');
   hudCache.bossShown = false; hudCache.bp = null; hudCache.rco = null; hudCache.pairs = -1; hudCache.sw = null; hudCache.uv = null;
@@ -521,6 +539,7 @@ function beginFromBrief() {
   S.phase = 'playing';
   if (S.chapter === 1 && S.recruits === 0) coach('① <b>동지 영입</b>으로 같은 등급 동지를 모으세요. 같은 역할끼리 합치면 <b>70%</b>로 역할 유지!', 7.5);
   else coach('같은 등급 두 명을 <b>탭→탭</b> 또는 <b>드래그</b>로 합성! 3등급 두 명 = <b>영웅 탄생</b>', 6);
+  trackEvent('game_start', { chapter: S.chapter });
   beginWave(1);
 }
 
@@ -554,8 +573,10 @@ function prologuePrev() {
   if (S.proIdx > 0) { S.proIdx--; renderPrologue(); }
 }
 function finishPrologue(goGame) {
-  save.prologueSeen = true; persistSave();
-  if (goGame || S.proFromStart) startGame(1);
+  // 처음 시작에서 열었거나 끝까지 넘긴 경우에만 '본 것'으로 기록 (타이틀에서 열어 닫기만 하면 기록하지 않는다)
+  const fromStart = !!S.proFromStart;
+  if (goGame || fromStart) { save.prologueSeen = true; persistSave(); }
+  if (goGame || fromStart) startGame(1);
   else { S.phase = 'title'; renderTitle(); setMainOverlay('ov-title'); syncHud(); }
 }
 
@@ -597,6 +618,7 @@ function showBossAlert(def) {
   el('boss-alert-sub').textContent = b.alertSub;
   el('boss-alert').classList.remove('hidden');
   S.bossAlertT = 2.15;
+  hideCoach();
   clearTimeout(toastTimer);
   el('toast').classList.add('hidden');
 }
@@ -1238,6 +1260,7 @@ function pickCard(i) {
   sfx.unlock();
   sfx.cardPick();
   c.apply();
+  trackEvent('card_pick', { card: c.id });
   S.cards = [];
   setMainOverlay(null);
   S.phase = 'playing';
@@ -1265,6 +1288,7 @@ function chapterClearScene() {
   save.maxChapter = Math.max(save.maxChapter || 1, Math.min(4, ch + 1));
   if (S.score > save.bestScore) save.bestScore = S.score;
   persistSave();
+  trackEvent('chapter_clear', { chapter: ch, score: S.score });
   S.selected = -1; S.dragging = null; S.dragCell = -1;
   if (ch === 4) {
     S.cutKind = 'ending';
@@ -1276,6 +1300,7 @@ function chapterClearScene() {
     renderEnding();
     setMainOverlay('ov-ending');
     sfx.victory();
+    trackEvent('ending', { score: S.score, codex: codexCount() });
     syncHud();
     return;
   }
@@ -1352,6 +1377,7 @@ function defeat() {
   spawnParticles(360, 198, '#c0392b', 30, { spd: 200, life: 0.7, size: 3 });
   S.selected = -1; S.dragging = null; S.dragCell = -1;
   finishRecord();
+  trackEvent('defeat', { chapter: S.chapter, wave: S.wave, score: S.score });
   sfx.defeat();
   renderResult('defeat');
   setMainOverlay('ov-result');
@@ -1370,6 +1396,7 @@ function statsHtml() {
 }
 function renderResult(type) {
   const win = type === 'victory';
+  S.resultKind = type;
   const st = el('result-stamp');
   st.textContent = win ? '광복' : '실패';
   st.className = 'result-stamp ' + (win ? 'win' : 'lose');
@@ -1379,6 +1406,8 @@ function renderResult(type) {
     : '근거지가 함락되었다. 동지를 다시 모아 거사를 재개하라.';
   el('result-stats').innerHTML = statsHtml() + `<div><span>최고 점수</span><b>${save.bestScore}${S.newBest ? ' <em class="nb">NEW!</em>' : ''}</b></div>`;
   el('btn-result-retry').textContent = win ? '제1장부터 다시 ▶' : '이 장 다시 도전 ▶';
+  const rb = el('btn-reward-revive');
+  if (rb) rb.classList.toggle('hidden', win || rewardsHidden());
   S.retryChapter = win ? 1 : S.chapter;
 }
 
@@ -1449,6 +1478,134 @@ function onStartClick() {
   sfx.unlock(); sfx.click();
   if (!save.prologueSeen && !save.cleared[0] && !save.cleared[1]) { openPrologue(true); return; }
   startGame(save.cleared[3] ? 1 : unlockedChapter());
+}
+
+/* ── 수익화: 리워드 보상 훅 3종 ───────────────────────────────
+   window.DongnipAds.showRewarded(kind) 가 true를 돌려주면 보상을 지급한다.
+   (ads.js 기본 구현: rewarded.enabled=false → "연동 준비 중" 안내, demoMode → 2초 데모 후 지급) */
+let rewardBusy = false;
+function applyRewardVisibility() {
+  const hide = rewardsHidden();
+  for (const id of ['btn-reward-gold', 'btn-pause-reward', 'btn-card-reroll', 'btn-reward-revive']) {
+    const b = el(id); if (b) b.classList.toggle('hidden', hide);
+  }
+}
+async function requestReward(kind) {
+  if (rewardBusy) return false;
+  rewardBusy = true;
+  trackEvent('reward_request', { kind });
+  let ok = false;
+  try {
+    const hook = window.DongnipAds && window.DongnipAds.showRewarded;
+    ok = hook ? !!(await hook(kind)) : false;
+  } catch (e) { ok = false; }
+  rewardBusy = false;
+  if (!ok) { trackEvent('reward_skipped', { kind }); return false; }
+  let applied = false;
+  if (kind === 'revive') applied = applyReviveReward();
+  else if (kind === 'gold') applied = applyGoldReward();
+  else if (kind === 'reroll') applied = applyRerollReward();
+  if (applied) trackEvent('reward_granted', { kind });
+  else trackEvent('reward_skipped', { kind, reason: 'state' });
+  return applied;
+}
+function applyReviveReward() {
+  if (S.phase !== 'result' || S.resultKind === 'victory') return false;
+  S.hp = Math.max(1, Math.ceil(S.maxHp * 0.5));
+  // 부활 직후 연속 함락을 막기 위해 근거지에 바짝 붙은 적은 뒤로 밀고 잠시 기절시킨다
+  for (const e of S.enemies) {
+    if (!e.alive) continue;
+    if (e.dist > PATH_LEN - 90) { moveEnemyDist(e, -70); e.stunT = Math.max(e.stunT || 0, 1.0); }
+  }
+  // 보스가 근거지를 때려 패배한 경우 보스 재등장 예약이 없다 — 웨이브가 막히지 않게 다시 예약
+  const wd = waveDef();
+  if (wd.bossWave && !S.boss && !S.bossDefeated && !S.bossRespawn) {
+    const b = getBossDef(wd.boss);
+    if (b) S.bossRespawn = { t: 2.2, hp: Math.max(1, Math.round(b.hp * 0.65)), maxHp: b.hp, boss: b.id };
+  }
+  S.phase = 'playing';
+  S.timeScale = 1; S.slowmoT = 0; S.homeFlash = 0;
+  S.selected = -1; S.dragging = null; S.dragCell = -1;
+  setMainOverlay(null);
+  S.rings.push({ x: 344, y: 186, r: 8, toR: 96, t: 0, dur: 0.55, color: '#7dffb0', w: 3.5 });
+  addFloat(344, 150, '재기! HP 50%', '#7dffb0', 13, true);
+  showToast('🎬 광고 보상 — 근거지 HP 50% 회복! 거사를 이어간다', 2300);
+  sfx.synergyBig();
+  syncHud();
+  return true;
+}
+function applyGoldReward() {
+  if (S.phase !== 'playing' && S.phase !== 'pause') return false;
+  const gain = 45 + S.chapter * 15;
+  addGold(gain);
+  addFloat(W / 2, 150, `+${gain}💰 긴급 군자금!`, '#ffd166', 13, true);
+  spawnParticles(W / 2, 150, '#ffd166', 24, { spd: 170, life: 0.6, size: 2.8, colors: ['#ffd166', '#fff2c4', '#ffb45c'] });
+  showToast(`🎬 광고 보상 — 긴급 군자금 +${gain}💰 지원 완료!`, 2300);
+  if (S.phase === 'pause') {
+    renderPause();
+    // 일시정지 패널은 토스트 위에 덮여 있으므로 버튼 자체에 결과를 잠시 표시한다
+    const pb = el('btn-pause-reward');
+    if (pb) {
+      pb.classList.add('reward-done');
+      pb.innerHTML = `✅ 긴급 군자금 +${gain}💰 지급 완료`;
+      clearTimeout(applyGoldReward._t);
+      applyGoldReward._t = setTimeout(() => {
+        pb.classList.remove('reward-done');
+        pb.innerHTML = '🎬 긴급 군자금 지원 <span class="rw-sub">광고 시청</span>';
+      }, 1800);
+    }
+  }
+  syncHud();
+  return true;
+}
+function applyRerollReward() {
+  if (S.phase !== 'card' || !S.cards.length) return false;
+  S.cards = rollCards(3);
+  renderCards();
+  showToast('🎬 광고 보상 — 작전 지령을 다시 뽑았다!');
+  return true;
+}
+
+/* ── 결과 공유 (모바일 navigator.share 우선, 실패 시 클립보드 복사) ── */
+function buildShareText(kind) {
+  const cx = `${codexCount()}/${TOTAL_CODEX}`;
+  if (kind === 'ending') return `[독립군 머지: 거사] 제4장 돌파 · 1945 광복! · 점수 ${S.score} · 도감 ${cx}`;
+  if (kind === 'victory') return `[독립군 머지: 거사] 승리! · 점수 ${S.score} · 도감 ${cx}`;
+  return `[독립군 머지: 거사] 제${S.chapter}장 도전 · 점수 ${S.score} · 도감 ${cx}`;
+}
+async function copyText(str) {
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(str); return true; }
+  } catch (e) { /* 아래 폴백 */ }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = str; ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed'; ta.style.left = '-999px'; ta.style.top = '0'; ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select(); ta.setSelectionRange(0, str.length);
+    const ok = document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  } catch (e) { return false; }
+}
+async function shareResult(kind) {
+  sfx.click();
+  const text = buildShareText(kind);
+  const full = `${text} ${SHARE_URL}`;
+  trackEvent('share', { kind });
+  if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: '독립군 머지 v2: 영웅전', text, url: SHARE_URL });
+      showToast('📤 결과를 공유했다!', 1800);
+      return true;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return false;
+      /* 공유 미지원·실패 시 클립보드 복사로 폴백 */
+    }
+  }
+  const ok = await copyText(full);
+  showToast(ok ? '📋 결과를 복사했다 — 친구에게 붙여넣어 공유!' : '복사가 막혔다 — 주소창의 링크를 공유해 주세요', 2400);
+  return ok;
 }
 
 /* ── 조직 도감 (5역할 × 4등급 25칸) ── */
@@ -3421,6 +3578,12 @@ function bindEvents() {
   on('btn-pro-skip', () => { sfx.click(); finishPrologue(false); });
   on('btn-ending-again', () => { sfx.click(); startGame(1); });
   on('btn-ending-title', () => { sfx.click(); gotoTitle(); });
+  on('btn-ending-share', () => { shareResult('ending'); });
+  on('btn-result-share', () => { shareResult(S.resultKind === 'victory' ? 'victory' : 'defeat'); });
+  on('btn-reward-gold', () => { sfx.unlock(); sfx.click(); requestReward('gold'); });
+  on('btn-pause-reward', () => { sfx.unlock(); sfx.click(); requestReward('gold'); });
+  on('btn-reward-revive', () => { sfx.unlock(); sfx.click(); requestReward('revive'); });
+  on('btn-card-reroll', () => { sfx.unlock(); sfx.click(); requestReward('reroll'); });
   cv.addEventListener('pointerdown', onPointerDown);
   cv.addEventListener('pointermove', onPointerMove);
   cv.addEventListener('pointerup', onPointerUp);
@@ -3433,6 +3596,12 @@ function bindEvents() {
 
 /* ══════════════════════ 13. 초기화 · QA 훅 ══════════════════════ */
 function init() {
+  initAds();
+  window.addEventListener('dongnip-toast', (ev) => {
+    const d = ev && ev.detail;
+    if (d && d.msg) showToast(d.msg, d.dur || 2000);
+  });
+  applyRewardVisibility();
   buildSynergyChips();
   setupCanvas();
   buildBackground();
@@ -3443,6 +3612,8 @@ function init() {
   renderTitle();
   setMainOverlay('ov-title');
   syncHud();
+  if (window.ResizeObserver && el('stage')) { try { new ResizeObserver(() => fitCanvasCss()).observe(el('stage')); } catch (e) {} }
+  window.addEventListener('dongnip-adbar', () => fitCanvasCss());
   requestAnimationFrame(() => { fitCanvasCss(); requestAnimationFrame(loop); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => fitCanvasCss()).catch(() => {});
 }
@@ -3468,6 +3639,7 @@ function getStatePublic() {
     buffs: { command: +S.buffs.command.t.toFixed(2), sprint: +S.buffs.sprint.t.toFixed(2) },
     preview: S.phase === 'preview', previewHero: S.previewData ? S.previewData.heroId : null,
     codexSel: { ...codexSel },
+    resultKind: S.resultKind || null,
     chapterTitle: getChapter(S.chapter).full, era: getChapter(S.chapter).era,
   };
 }
@@ -3505,6 +3677,8 @@ window.DongnipMerge = {
   previewUlt(heroId) { return previewUlt(heroId); },
   endPreview() { endPreview(); },
   toggleAuto, toggleMute, togglePause,
+  shareResult, requestReward,
+  ads: () => (window.DongnipAds ? window.DongnipAds.getState() : null),
   debug: {
     addGold(n) { addGold(n); },
     setGold(n) { S.gold = n; },

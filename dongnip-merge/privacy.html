@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>개인정보처리방침 — 독립군 머지 v2: 영웅전</title>
+<meta name="description" content="독립군 머지 v2: 영웅전 웹게임의 개인정보처리방침 — localStorage 저장 항목, 광고 쿠키(Google AdSense·카카오 AdFit) 안내, 문의처.">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#070b16">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://sens2076-coder.github.io/apptech/dongnip-merge/privacy.html">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<style>
+  :root{
+    --bg:#070b16; --panel:#141c31; --panel2:#0c1324; --line:rgba(201,162,75,.38);
+    --gold:#f2c14e; --gold2:#ffd166; --paper:#f1e3bf; --ink:#efe6cf; --muted:#9aa3bd; --crimson:#d64541;
+    --font:"Noto Sans KR","Noto Sans CJK KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+    --serif:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo","Batang",Georgia,serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;background:#04060d;color:var(--ink);font-family:var(--font);-webkit-text-size-adjust:100%;}
+  body{min-height:100vh;background:
+    radial-gradient(900px 500px at 50% -10%, rgba(201,162,75,.12), transparent 60%),
+    radial-gradient(700px 420px at 50% 110%, rgba(45,60,110,.30), transparent 60%), #04060d;
+    padding:18px 12px calc(26px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;}
+  .doc{width:100%;max-width:760px;background:linear-gradient(180deg,#141c31 0%,#0c1324 100%);
+    border:1px solid var(--line);border-radius:18px;padding:22px 18px 20px;
+    box-shadow:0 24px 70px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.06);line-height:1.72;}
+  .kicker{font-size:11px;letter-spacing:2.4px;font-weight:800;color:var(--gold);}
+  h1{font-family:var(--serif);font-size:26px;line-height:1.25;margin:4px 0 4px;color:#f7ecd2;letter-spacing:.3px;}
+  .meta{font-size:12px;color:var(--muted);margin:0 0 14px;}
+  .meta b{color:#ffd98a;}
+  .lead{font-size:13.5px;color:#e2dccb;margin:0 0 14px;padding:11px 13px;border-radius:12px;
+    background:rgba(242,193,78,.08);border:1px solid rgba(242,193,78,.30);word-break:keep-all;}
+  h2{font-family:var(--serif);font-size:17px;color:#ffe27a;margin:22px 0 6px;padding-top:2px;letter-spacing:.2px;}
+  h2:first-of-type{margin-top:8px;}
+  h3{font-size:13.5px;color:#f5ecd6;margin:12px 0 3px;}
+  p,li{font-size:13px;color:#cfd4e3;word-break:keep-all;}
+  p{margin:4px 0;}
+  ul,ol{margin:4px 0 4px;padding-left:19px;}
+  li{margin:3px 0;}
+  b,strong{color:#f5ecd6;}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;background:rgba(8,12,24,.7);
+    border:1px solid rgba(140,160,200,.22);border-radius:5px;padding:1px 5px;color:#ffe3ad;}
+  a{color:#9fd0ff;text-underline-offset:2px;}
+  a:active{color:var(--gold2);}
+  table{width:100%;border-collapse:collapse;margin:8px 0 4px;font-size:12.3px;}
+  th,td{border:1px solid rgba(140,160,200,.2);padding:7px 8px;text-align:left;vertical-align:top;color:#cfd4e3;word-break:keep-all;}
+  th{background:rgba(201,162,75,.10);color:#ffe3ad;font-weight:800;white-space:nowrap;}
+  .callout{margin:10px 0;padding:10px 12px;border-radius:11px;background:rgba(8,12,24,.6);
+    border-left:3px solid var(--gold);font-size:12.5px;color:#d6d1bf;}
+  .contact p{margin:2px 0;}
+  #contact-email{color:#ffe27a;font-weight:800;}
+  .footer{margin-top:22px;padding-top:13px;border-top:1px solid rgba(201,162,75,.25);
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;}
+  .back{display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 15px;border-radius:11px;
+    text-decoration:none;font-size:13px;font-weight:800;color:#241705;
+    background:linear-gradient(180deg,#ffd978,#e9ad35 55%,#b97e1c);border:1px solid #ffe6a3;
+    box-shadow:0 3px 0 #7c5210;}
+  .back:active{transform:translateY(1px);}
+  .small{font-size:12px;color:var(--muted);}
+  @media (max-width:420px){
+    .doc{padding:18px 14px 16px;border-radius:15px;}
+    h1{font-size:22px;} h2{font-size:16px;} p,li{font-size:12.8px;}
+    .small{font-size:12px;}
+    th,td{padding:6px 6px;font-size:11.8px;}
+  }
+</style>
+</head>
+<body>
+<main class="doc">
+  <div class="kicker">독립군 머지 v2: 영웅전</div>
+  <h1>개인정보처리방침</h1>
+  <p class="meta">최종 수정일 · <b>2026년 12월 22일</b> ｜ 시행일 · <b>2026년 12월 22일</b></p>
+
+  <p class="lead">
+    「독립군 머지 v2: 영웅전」(이하 “게임”)은 브라우저에서 바로 실행되는 무료 웹게임으로,
+    회원가입이 없으며 <b>이용자의 이름·연락처·주소 같은 개인정보를 직접 수집하지 않습니다.</b>
+    게임 진행 상황은 이용자 기기의 브라우저 저장소(localStorage)에만 저장됩니다.
+  </p>
+
+  <h2>1. 기기에 저장되는 항목 (localStorage)</h2>
+  <p>게임은 다음 정보를 이용자 브라우저의 <code>localStorage</code>에 키 <code>dongnip_merge_v2</code> 하나로 저장합니다. 서버로 전송되지 않으며, 브라우저의 사이트 데이터 삭제로 언제든 지울 수 있습니다.</p>
+  <table>
+    <thead><tr><th>항목</th><th>내용</th><th>목적</th></tr></thead>
+    <tbody>
+      <tr><td>진행 기록</td><td>최고 도달 장, 최고 점수, 장별 클리어 여부, 광복 엔딩·프롤로그 열람 여부</td><td>이어하기·타이틀 기록 표시</td></tr>
+      <tr><td>조직 도감</td><td>발견한 동지·영웅 25종의 도감 해금 기록</td><td>도감 진행도 표시</td></tr>
+      <tr><td>설정</td><td>효과음 음소거 여부, 필살기 자동 발동 여부</td><td>이용자 설정 유지</td></tr>
+    </tbody>
+  </table>
+  <p class="small">※ 위 정보는 기기 밖으로 나가지 않으며, 게임 운영자는 이를 열람할 수 없습니다.</p>
+
+  <h2>2. 광고 · 쿠키 등 자동 수집 정보</h2>
+  <p>게임에는 수익화를 위한 광고 영역이 포함될 수 있습니다. 현재 광고 제공자와 노출 여부는 게임 내 설정 파일(<code>ads.config.js</code>)로 관리되며, 광고가 활성화된 경우 아래 제3자 광고 사업자가 쿠키·기기 정보·광고 식별자 등을 사용할 수 있습니다.</p>
+  <h3>① Google AdSense (Google LLC)</h3>
+  <ul>
+    <li>Google을 포함한 제3자 광고 사업자는 쿠키를 사용하여 이용자가 본 사이트 또는 다른 사이트를 방문한 이력을 바탕으로 광고를 게재할 수 있습니다.</li>
+    <li>Google의 광고 쿠키 사용으로 이용자는 <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer">Google 광고 설정</a>에서 맞춤형 광고를 해제할 수 있으며, <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>에서 제3자 광고 사업자의 맞춤형 광고를 거부할 수 있습니다.</li>
+    <li>Google의 개인정보 처리 방식은 <a href="https://policies.google.com/technologies/ads?hl=ko" target="_blank" rel="noopener noreferrer">Google 광고 정책</a> 및 <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener noreferrer">Google 개인정보처리방침</a>에서 확인할 수 있습니다.</li>
+  </ul>
+  <h3>② 카카오 AdFit (Kakao Corp.)</h3>
+  <ul>
+    <li>카카오 AdFit 광고가 게재되는 경우, 광고 노출·측정을 위해 카카오의 쿠키 또는 기기·접속 정보가 사용될 수 있습니다.</li>
+    <li>자세한 내용은 <a href="https://adfit.kakao.com/web/html/use_kakao.html" target="_blank" rel="noopener noreferrer">AdFit 운영 정책</a> 및 <a href="https://www.kakao.com/policy/privacy?lang=ko" target="_blank" rel="noopener noreferrer">카카오 개인정보처리방침</a>을 참고해 주세요.</li>
+  </ul>
+  <h3>③ 방문 통계 (선택)</h3>
+  <p>운영자가 Google Analytics 4 등 접속 통계 도구를 켠 경우, 페이지 이용 현황을 익명으로 집계하는 쿠키가 사용될 수 있습니다. 통계 도구는 기본 설정에서 꺼져 있으며, 설정 파일에 측정 ID가 입력된 경우에만 동작합니다.</p>
+  <div class="callout">브라우저 설정에서 쿠키 차단 또는 삭제를 선택할 수 있으며, 이 경우 일부 광고가 맞춤형이 아닌 일반 광고로 표시될 수 있습니다. 게임 플레이 자체에는 영향이 없습니다.</div>
+
+  <h2>3. 수집하는 정보 및 이용 목적</h2>
+  <ul>
+    <li>게임은 별도의 회원가입·로그인 절차가 없고, 이름·전화번호·이메일·주소 등 개인을 식별할 수 있는 정보를 직접 요구하거나 수집하지 않습니다.</li>
+    <li>광고 제공자(Google, 카카오)가 쿠키 등을 통해 수집하는 정보는 광고 게재·측정·부정 클릭 방지 목적으로 각 사업자가 자체 정책에 따라 처리합니다.</li>
+    <li>이용자가 문의처로 보낸 내용은 문의 응대 목적으로만 사용합니다.</li>
+  </ul>
+
+  <h2>4. 보유 및 파기</h2>
+  <ul>
+    <li>게임 진행 정보는 이용자 기기의 브라우저 저장소에만 남으며, 이용자가 브라우저의 사이트 데이터를 삭제하면 즉시 파기됩니다.</li>
+    <li>운영자는 서버에 별도의 게임 기록 데이터베이스를 운영하지 않습니다.</li>
+  </ul>
+
+  <h2>5. 아동의 개인정보</h2>
+  <p>게임은 아동을 포함한 누구나 이용할 수 있으나, 만 14세 미만 아동을 대상으로 개인정보를 의도적으로 수집하지 않습니다. 아동이 개인을 식별할 수 있는 정보를 보내는 경우 보호자가 삭제를 요청할 수 있습니다.</p>
+
+  <h2>6. 이용자의 권리</h2>
+  <ul>
+    <li>브라우저 설정(사이트 데이터·쿠키 삭제)으로 저장된 게임 기록을 언제든 확인·삭제할 수 있습니다.</li>
+    <li>맞춤형 광고 거부는 위 2항의 각 광고 사업자 설정 링크에서 선택할 수 있습니다.</li>
+  </ul>
+
+  <h2>7. 개인정보처리방침의 변경</h2>
+  <p>광고 사업자, 수집 항목 또는 관련 법령의 변경에 따라 본 방침을 개정할 수 있으며, 개정 시 이 페이지에 최종 수정일과 내용을 게시합니다.</p>
+
+  <h2>8. 문의처</h2>
+  <div class="contact">
+    <p>운영자 · 독립군 머지 v2: 영웅전 운영팀</p>
+    <p>이메일 · <span id="contact-email">[문의 이메일 주소를 입력해 주세요]</span></p>
+    <p class="small">문의는 광고·개인정보·게임 이용 관련 사항을 모두 포함합니다. 확인 후 7일 이내에 답변드리도록 노력하겠습니다.</p>
+  </div>
+
+  <div class="footer">
+    <a class="back" href="./">◀ 게임으로 돌아가기</a>
+    <span class="small">독립군 머지 v2: 영웅전 · 1905~1945 겨레의 머지 디펜스</span>
+  </div>
+</main>
+<script type="module">
+  // ads.config.js 의 contactEmail 이 입력되어 있으면 문의처에 표시한다.
+  try {
+    const m = await import('./ads.config.js?v=12');
+    const c = m.default || {};
+    if (c.contactEmail) {
+      const e = document.getElementById('contact-email');
+      if (e) {
+        e.textContent = c.contactEmail;
+        const a = document.createElement('a');
+        a.href = 'mailto:' + c.contactEmail;
+        a.textContent = c.contactEmail;
+        e.textContent = '';
+        e.appendChild(a);
+      }
+    }
+  } catch (err) { /* 기본 플레이스홀더 유지 */ }
+</script>
+</body>
+</html>

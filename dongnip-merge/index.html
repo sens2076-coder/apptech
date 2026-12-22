@@ -19,16 +19,21 @@
 <meta property="og:url" content="https://sens2076-coder.github.io/apptech/dongnip-merge/">
 <meta property="og:title" content="독립군 머지 v2: 영웅전 — 1905~1945 겨레의 머지 디펜스">
 <meta property="og:description" content="5역할 × 4등급 25종 동지, 실존 영웅 10인의 커스텀 초상과 필살기! 봉오동·청산리·대전자령·광복까지.">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://sens2076-coder.github.io/apptech/dongnip-merge/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="독립군 머지 v2: 영웅전 — 1905~1945 겨레의 머지 디펜스">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="독립군 머지 v2: 영웅전 — 1905~1945 머지 디펜스">
 <meta name="twitter:description" content="영웅 10인 필살기로 1905~1945 겨레의 싸움을 완주하라. 무료 웹게임.">
+<meta name="twitter:image" content="https://sens2076-coder.github.io/apptech/dongnip-merge/og-image.png">
 
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="독립군 머지">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 <div id="app">
@@ -59,6 +64,7 @@
         <b id="hp-num">20</b>
       </div>
       <div class="gold-box"><span class="gold-ico">💰</span><b id="gold-num">60</b></div>
+      <button id="btn-reward-gold" class="tool-btn reward-pill" type="button" aria-label="광고 보고 긴급 군자금 지원" title="광고 보고 긴급 군자금 지원">🎬<span>군자금</span></button>
       <button id="btn-codex" class="tool-btn" type="button" aria-label="조직 도감" title="조직 도감">📖</button>
     </div>
   </header>
@@ -105,6 +111,9 @@
     </div>
   </footer>
 
+  <!-- 하단 광고 슬롯 (ads.config.js 에 ID가 있을 때만 활성 · ?adpreview=1 로 미리보기) -->
+  <div id="ad-slot-bottom" class="ad-slot hidden" aria-label="광고"></div>
+
   <!-- 타이틀 -->
   <div id="ov-title" class="overlay overlay-title show" role="dialog" aria-label="타이틀">
     <div class="title-wrap">
@@ -130,6 +139,7 @@
         <button id="btn-title-codex" class="btn ghost" type="button">📖 조직 도감</button>
         <button id="btn-title-help" class="btn ghost" type="button">❓ 조작법</button>
       </div>
+      <div class="title-legal"><a href="privacy.html">개인정보처리방침</a></div>
     </div>
   </div>
 
@@ -194,6 +204,7 @@
       <div class="card-kicker">작전 지령</div>
       <h2 class="card-title">지령서 한 장을 선택하시오</h2>
       <div id="card-list" class="card-list"></div>
+      <button id="btn-card-reroll" class="btn btn-reward card-reroll" type="button">🎬 지령 다시 뽑기 <span class="rw-sub">광고 시청</span></button>
     </div>
   </div>
 
@@ -206,6 +217,7 @@
       <div id="pause-synergy" class="pause-syn"></div>
       <div class="panel-btns col">
         <button id="btn-resume" class="btn primary" type="button">계속하기 ▶</button>
+        <button id="btn-pause-reward" class="btn btn-reward" type="button">🎬 긴급 군자금 지원 <span class="rw-sub">광고 시청</span></button>
         <button id="btn-pause-codex" class="btn ghost" type="button">📖 조직 도감</button>
         <button id="btn-retry" class="btn ghost" type="button">이 장 다시 도전</button>
         <button id="btn-pause-title" class="btn ghost" type="button">타이틀로</button>
@@ -221,6 +233,8 @@
       <p id="result-desc"></p>
       <div class="stats-grid" id="result-stats"></div>
       <div class="panel-btns col">
+        <button id="btn-reward-revive" class="btn btn-reward" type="button">🎬 광고 보고 이어하기 <span class="rw-sub">근거지 HP 50% 회복</span></button>
+        <button id="btn-result-share" class="btn ghost" type="button">🔗 결과 공유하기</button>
         <button id="btn-result-retry" class="btn primary" type="button">다시 도전 ▶</button>
         <button id="btn-result-title" class="btn ghost" type="button">타이틀로</button>
       </div>
@@ -238,6 +252,7 @@
       <div class="ending-events" id="ending-events"></div>
       <div class="stats-grid" id="ending-stats"></div>
       <div class="panel-btns col">
+        <button id="btn-ending-share" class="btn ghost" type="button">🔗 결과 공유하기</button>
         <button id="btn-ending-again" class="btn primary" type="button">▶ 제1장부터 다시 거사</button>
         <button id="btn-ending-title" class="btn ghost" type="button">타이틀로</button>
       </div>
@@ -250,6 +265,7 @@
       <div class="codex-head">
         <h2>조직 도감</h2>
         <span class="codex-progress" id="codex-progress">0 / 25</span>
+        <a class="codex-privacy" href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a>
         <button id="btn-codex-close" class="tool-btn" type="button" aria-label="도감 닫기">✕</button>
       </div>
       <div class="codex-list" id="codex-list"></div>
@@ -284,6 +300,6 @@
   </div>
 
 </div>
-<script type="module" src="game.js?v=11"></script>
+<script type="module" src="game.js?v=12"></script>
 </body>
 </html>

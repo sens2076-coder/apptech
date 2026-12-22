@@ -1719,7 +1719,7 @@ function castUlt(target, opts = {}) {
   S.cutin = { heroId, role: hero.role, name: hero.name, ultName: hero.ult.name, t: 0, dur: 1.15 };
   sfx.ult(heroId);
   S.flash = Math.max(S.flash, 0.3);
-  const fx = createUltFx(hero, origin, power, playing);
+  const fx = createUltFx(hero, origin, power, playing, u);
   if (fx) S.ultFx.push(fx);
   return true;
 }
@@ -1758,7 +1758,7 @@ function updateUltFx(dt) {
   }
 }
 
-function createUltFx(hero, origin, power, playing) {
+function createUltFx(hero, origin, power, playing, caster = null) {
   const id = hero.id;
   const t0 = { type: 'ult_' + id, t: 0, dur: 1.4 };
 
@@ -2143,9 +2143,8 @@ function createUltFx(hero, origin, power, playing) {
     if (playing) {
       S.buffs.command.t = 5.0;
       for (const uu of S.units) {
-        if (uu && uu.grade === 4 && !(uu.heroId === 'kimgu' && Math.abs(uu.x - origin.x) < 1 && Math.abs(uu.y - origin.y) < 20)) {
-          uu.ult = Math.min(100, uu.ult + 30);
-        }
+        // 발동한 김구 본인을 제외한 '다른 영웅'의 필살기 충전을 앞당긴다
+        if (uu && uu.grade === 4 && uu !== caster) uu.ult = Math.min(100, uu.ult + 30);
       }
       addFloat(origin.x, origin.y - 44, '공격 +45% · 공속 +30%', '#ffd166', 11.5, true);
     }

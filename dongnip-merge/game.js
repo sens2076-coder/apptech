@@ -359,7 +359,7 @@ function buildTimeline(ch, w) {
   const def = CHAPTERS[ch - 1].waves[w - 1];
   const out = [];
   let t = 0.6;
-  if (def.bossWave) { out.push({ type: 'boss', at: 1.0 }); t = 3.4; }
+  if (def.bossWave) { out.push({ type: 'boss', at: 2.3 }); t = 4.5; }
   for (const [type, count, interval] of def.spawns) {
     for (let i = 0; i < count; i++) out.push({ type, at: t + i * interval });
     t += count * interval + 1.1;
@@ -390,7 +390,7 @@ function showBossAlert() {
   el('boss-alert-title').textContent = `⚠ 거물 출현! — ${b.title} ${b.name}`;
   el('boss-alert-sub').textContent = `암살 작전 개시 · ${hasIntel ? '약점 표식 준비 완료' : '정보원을 배치하면 약점 표식을 노릴 수 있다'}`;
   el('boss-alert').classList.remove('hidden');
-  S.bossAlertT = 2.8;
+  S.bossAlertT = 2.1;
 }
 function hideBossAlert() { el('boss-alert').classList.add('hidden'); S.bossAlertT = 0; }
 function updateBossBarDom() { hudCache.bp = null; hudCache.bossShown = null; }
@@ -789,7 +789,6 @@ function hitEnemy(e, amount, opts = {}) {
   spawnParticles(e.x, e.y, opts.crit ? '#ffe27a' : (opts.color || '#ffd27a'), opts.crit ? 7 : 3, { spd: opts.crit ? 130 : 80, life: 0.3, size: 2.2 });
   S.score += opts.crit ? 2 : 1;
   addSkill(opts.crit ? 0.32 : 0.18);
-  if (e.boss && S.bossAlertT > 0) hideBossAlert();
   if (e.hp <= 0) killEnemy(e);
   else if (e.boss) updateBossBarDom();
   if (opts.crit && Math.random() < 0.45) sfx.crit();

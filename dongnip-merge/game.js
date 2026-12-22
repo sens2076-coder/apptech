@@ -391,6 +391,8 @@ function showBossAlert() {
   el('boss-alert-sub').textContent = `암살 작전 개시 · ${hasIntel ? '약점 표식 준비 완료' : '정보원을 배치하면 약점 표식을 노릴 수 있다'}`;
   el('boss-alert').classList.remove('hidden');
   S.bossAlertT = 2.1;
+  clearTimeout(toastTimer);
+  el('toast').classList.add('hidden');
 }
 function hideBossAlert() { el('boss-alert').classList.add('hidden'); S.bossAlertT = 0; }
 function updateBossBarDom() { hudCache.bp = null; hudCache.bossShown = null; }

@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>독립군 머지: 거사 — 1919 경성 머지 디펜스 | 한 판 3분 무료 웹게임</title>
-<meta name="description" content="1919년 경성. 동지를 모아 결사대를 키우고, 같은 ★ 동지를 합성해 4직업 시너지를 이루어 총독부의 거물들을 암살하라! 랜덤 영입·랜덤 합성·랜덤 각성, 3장 스토리의 머지 디펜스 웹게임.">
-<meta name="keywords" content="독립군 머지, 거사, 머지 디펜스, 1919 경성, 웹게임, 무료 게임, 타워 디펜스, 머지 게임, 캐주얼 게임, 모바일 게임">
+<title>독립군 머지 v2: 영웅전 — 1905~1945 겨레의 머지 디펜스 | 한 판 4분 무료 웹게임</title>
+<meta name="description" content="1905 경술국치부터 1945 광복까지. 5역할 동지를 모아 합성하고, 실존 영웅 10인의 필살기로 봉오동·청산리·대전자령·총독부 최후 결전을 돌파하라! 영웅·필살기 머지 디펜스 웹게임.">
+<meta name="keywords" content="독립군 머지, 영웅전, 머지 디펜스, 1905 1945, 광복, 안중근, 윤봉길, 유관순, 김좌진, 김구, 손기정, 웹게임, 무료 게임, 타워 디펜스, 머지 게임, 모바일 게임">
 <meta name="author" content="sens2076-coder">
 <meta name="robots" content="index, follow">
 <meta name="theme-color" content="#070b16">
@@ -14,21 +14,21 @@
 
 <!-- Open Graph -->
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="독립군 머지: 거사">
+<meta property="og:site_name" content="독립군 머지 v2: 영웅전">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:url" content="https://sens2076-coder.github.io/apptech/dongnip-merge/">
-<meta property="og:title" content="독립군 머지: 거사 — 1919 경성 머지 디펜스">
-<meta property="og:description" content="동지를 모아 결사대를 키우고, 랜덤 합성·각성으로 거물을 암살하라! 한 판 3분 머지 디펜스.">
+<meta property="og:title" content="독립군 머지 v2: 영웅전 — 1905~1945 겨레의 머지 디펜스">
+<meta property="og:description" content="5역할 × 4등급 25종 동지, 실존 영웅 10인의 커스텀 초상과 필살기! 봉오동·청산리·대전자령·광복까지.">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="독립군 머지: 거사 — 1919 경성 머지 디펜스">
-<meta name="twitter:description" content="랜덤 영입·랜덤 합성·랜덤 각성, 4직업 시너지, 3장 스토리 거물 암살 작전. 무료 웹게임.">
+<meta name="twitter:title" content="독립군 머지 v2: 영웅전 — 1905~1945 머지 디펜스">
+<meta name="twitter:description" content="영웅 10인 필살기로 1905~1945 겨레의 싸움을 완주하라. 무료 웹게임.">
 
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="독립군 머지">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <div id="app">
@@ -38,10 +38,11 @@
     <div class="hud-top">
       <div class="chap-box">
         <span class="chap-num" id="chap-num">제1장</span>
-        <span class="chap-title" id="chap-title">종로의 작은 인쇄소</span>
+        <span class="chap-title" id="chap-title">지하 조직화</span>
       </div>
-      <span class="org-badge" id="org-badge">안가 결사대</span>
+      <span class="org-badge" id="org-badge">1910년대</span>
       <div class="hud-tools">
+        <button id="btn-auto" class="tool-btn auto-on" type="button" aria-label="필살기 자동 발동" title="필살기 자동 발동 (A)">자동</button>
         <button id="btn-speed" class="tool-btn" type="button" aria-label="배속 전환" title="배속 (F)">1×</button>
         <button id="btn-mute" class="tool-btn" type="button" aria-label="효과음 켜기/끄기" title="효과음 (M)">🔊</button>
         <button id="btn-pause" class="tool-btn" type="button" aria-label="일시정지" title="일시정지 (Esc)">⏸</button>
@@ -49,33 +50,34 @@
     </div>
     <div class="wave-line">
       <div class="wave-track"><div class="wave-fill" id="wave-fill"></div></div>
-      <span class="wave-label" id="wave-label">웨이브 1/12 · 1/4</span>
+      <span class="wave-label" id="wave-label">웨이브 1/16 · 1/4</span>
     </div>
     <div class="hud-bottom">
       <div class="hp-box">
-        <span class="hp-ico">🏠</span><span class="hp-nm">안가</span>
+        <span class="hp-ico">🏠</span><span class="hp-nm">근거지</span>
         <div class="hp-track"><div id="hp-fill"></div></div>
         <b id="hp-num">20</b>
       </div>
-      <div class="gold-box"><span class="gold-ico">💰</span><b id="gold-num">70</b></div>
+      <div class="gold-box"><span class="gold-ico">💰</span><b id="gold-num">60</b></div>
       <button id="btn-codex" class="tool-btn" type="button" aria-label="조직 도감" title="조직 도감">📖</button>
     </div>
   </header>
 
   <!-- 전장 + 배치 보드 -->
   <main id="stage">
-    <canvas id="game" width="390" height="600" aria-label="독립군 머지: 거사 전장"></canvas>
+    <canvas id="game" width="390" height="600" aria-label="독립군 머지 v2: 영웅전 전장"></canvas>
 
     <div id="boss-bar" class="boss-bar hidden" aria-hidden="true">
-      <div class="boss-top"><span class="bt-tag">거물</span><b id="boss-name"></b><span id="boss-hp-txt"></span></div>
+      <div class="boss-top"><span class="bt-tag">보스</span><b id="boss-name"></b><span id="boss-hp-txt"></span></div>
       <div class="boss-track"><div id="boss-fill"></div></div>
     </div>
 
     <div id="boss-alert" class="boss-alert hidden" aria-hidden="true">
       <span class="ba-ico">⚠</span>
-      <div class="ba-txt"><b id="boss-alert-title">거물 출현!</b><small id="boss-alert-sub">암살 작전 개시</small></div>
+      <div class="ba-txt"><b id="boss-alert-title">보스 출현!</b><small id="boss-alert-sub">전투 개시</small></div>
     </div>
 
+    <div id="preview-bar" class="preview-bar hidden"></div>
     <div id="toast" class="toast hidden" aria-live="polite"></div>
     <div id="coach" class="coach hidden"></div>
   </main>
@@ -87,18 +89,18 @@
       <button id="btn-recruit" class="btn-recruit" type="button" aria-label="동지 영입">
         <span class="br-ico">🤝</span>
         <span class="br-main">동지 영입</span>
-        <span class="br-cost" id="recruit-cost">💰 12</span>
+        <span class="br-cost" id="recruit-cost">💰 8</span>
       </button>
       <button id="btn-tidy" class="btn-tidy" type="button" aria-label="합성 가능한 동지 정리">
         <span class="bt-ico">🔀</span>
         <span class="bt-txt">정리</span>
         <span id="tidy-count" class="bt-badge">0</span>
       </button>
-      <button id="btn-skill" class="btn-skill" type="button" aria-label="거사 스킬 발동">
-        <i id="skill-fill" class="skill-fill"></i>
-        <span class="bs-ico">🧨</span>
-        <span class="bs-txt">거사</span>
-        <span id="skill-pct" class="bs-pct">0%</span>
+      <button id="btn-ult" class="btn-skill btn-ult" type="button" aria-label="전체 거사 필살기 발동">
+        <i id="ult-fill" class="skill-fill"></i>
+        <span class="bs-ico">🔥</span>
+        <span class="bs-txt">전체 거사</span>
+        <span id="ult-pct" class="bs-pct">0%</span>
       </button>
     </div>
   </footer>
@@ -106,13 +108,22 @@
   <!-- 타이틀 -->
   <div id="ov-title" class="overlay overlay-title show" role="dialog" aria-label="타이틀">
     <div class="title-wrap">
-      <div class="title-era">1919 · 京城 · 경성</div>
-      <h1 class="title-main"><span class="tm-top">독립군 머지</span><span class="tm-sub">거사</span></h1>
-      <p class="title-tagline">동지를 모아 결사대를 키우고,<br>총독부의 <b>거물</b>들을 암살하라!</p>
+      <div class="title-era">1905 — 1945 · 잃은 나라를 되찾은 35년</div>
+      <h1 class="title-main"><span class="tm-top">독립군 머지</span><span class="tm-sub">영웅전</span></h1>
+      <p class="title-tagline">5역할 동지를 모아 합성하고,<br>실존 <b>영웅 10인</b>의 필살기로 <b>광복</b>을 이루어라!</p>
       <div class="title-feats">
-        <span>⏳ 한 판 3분</span><span>🧩 랜덤 영입·합성·각성</span><span>🎯 4직업 시너지</span>
+        <span>⏳ 한 판 4분</span><span>🧩 5역할×4등급 25종</span><span>🎬 영웅 10인·필살기 10종</span>
       </div>
-      <div class="title-record" id="title-record">최고 도달 제1장 · 최고 점수 0</div>
+      <div class="title-timeline">
+        <div class="tt-tick"><b>1905</b><span>을사늑약</span></div>
+        <div class="tt-tick"><b>1910</b><span>경술국치</span></div>
+        <div class="tt-tick"><b>1919</b><span>3·1운동</span></div>
+        <div class="tt-tick"><b>1920</b><span>봉오동·청산리</span></div>
+        <div class="tt-tick"><b>1932</b><span>윤봉길</span></div>
+        <div class="tt-tick"><b>1940</b><span>광복군</span></div>
+        <div class="tt-tick"><b>1945</b><span>광복</span></div>
+      </div>
+      <div class="title-record" id="title-record">최고 도달 제1장 · 최고 점수 0 · 도감 0/25</div>
       <button id="btn-start" class="btn primary big" type="button">▶ 제1장 거사 개시</button>
       <div class="title-chapters" id="title-chapters"></div>
       <div class="title-links">
@@ -122,28 +133,53 @@
     </div>
   </div>
 
+  <!-- 0장 프롤로그 -->
+  <div id="ov-prologue" class="overlay" role="dialog" aria-label="0장 프롤로그">
+    <div class="panel pro-panel">
+      <div class="pro-head"><span class="pro-chap">0장 · 프롤로그</span><span class="pro-step" id="pro-step">1 / 3</span></div>
+      <div class="pro-year" id="pro-year">1905</div>
+      <div class="pro-tag" id="pro-tag">을사늑약</div>
+      <h2 class="pro-title" id="pro-title">외교권을 빼앗기다</h2>
+      <p class="pro-text" id="pro-text"></p>
+      <div class="pro-dots" id="pro-dots"></div>
+      <div class="pro-strip">
+        <span>1905</span><i></i><span>1909</span><i></i><span>1910</span><i></i><span>→ 1910~1945</span>
+      </div>
+      <div class="panel-btns">
+        <button id="btn-pro-prev" class="btn ghost" type="button">◀ 이전</button>
+        <button id="btn-pro-next" class="btn primary" type="button">다음 ▶</button>
+      </div>
+      <button id="btn-pro-skip" class="btn ghost pro-skip" type="button">건너뛰기</button>
+    </div>
+  </div>
+
   <!-- 스토리 브리핑 -->
   <div id="ov-brief" class="overlay" role="dialog" aria-label="작전 브리핑">
     <div class="panel brief-panel">
       <div class="brief-head">
         <span class="brief-chap" id="brief-chap">제1장</span>
-        <span class="brief-org" id="brief-org">안가 결사대</span>
+        <span class="brief-era" id="brief-era">1910 — 1919</span>
+        <span class="brief-org" id="brief-org">지하 결사</span>
       </div>
-      <h2 class="brief-title" id="brief-title">종로의 작은 인쇄소</h2>
+      <h2 class="brief-title" id="brief-title">1910년대 · 지하 조직화</h2>
+      <div class="brief-timeline" id="brief-timeline"></div>
       <div class="brief-dialogue" id="brief-dialogue"></div>
+      <div class="brief-events" id="brief-events"></div>
       <div class="brief-enemy" id="brief-enemy"></div>
       <div class="panel-btns">
         <button id="btn-brief-skip" class="btn ghost" type="button">건너뛰기</button>
-        <button id="btn-brief-go" class="btn primary" type="button">거사 개시 ▶</button>
+        <button id="btn-brief-go" class="btn primary" type="button">제1장 거사 개시 ▶</button>
       </div>
     </div>
   </div>
 
-  <!-- 장 클리어 호외 -->
+  <!-- 보스 격퇴 호외 + 역사 브리핑 카드 -->
   <div id="ov-cut" class="overlay" role="dialog" aria-label="호외">
     <div class="panel cut-panel">
-      <div class="hoewoe-banner"><span class="hb-big">호외</span><span class="hb-sub">號外</span></div>
-      <h2 class="cut-title" id="cut-title">거물 격퇴!</h2>
+      <div class="hoewoe-banner"><span class="hb-big">호외</span><span class="hb-sub">號外</span><span class="cut-date" id="cut-date"></span></div>
+      <h2 class="cut-title" id="cut-title">보스 격퇴!</h2>
+      <p class="cut-sub" id="cut-sub"></p>
+      <div class="history-card" id="cut-history"></div>
       <div class="cut-lines" id="cut-lines"></div>
       <div class="cut-ally hidden" id="cut-ally"></div>
       <div class="panel-btns">
@@ -177,7 +213,7 @@
     </div>
   </div>
 
-  <!-- 결과 -->
+  <!-- 결과 (실패) -->
   <div id="ov-result" class="overlay" role="dialog" aria-label="거사 결과">
     <div class="panel result-panel">
       <div class="result-stamp" id="result-stamp">실패</div>
@@ -191,12 +227,29 @@
     </div>
   </div>
 
+  <!-- 광복 엔딩 -->
+  <div id="ov-ending" class="overlay overlay-ending" role="dialog" aria-label="광복 엔딩">
+    <div class="panel ending-panel">
+      <div class="ending-kicker">1945 · 光復</div>
+      <canvas id="ending-flag" width="640" height="360" aria-label="태극기"></canvas>
+      <h2 class="ending-title">1945. 8. 15 — 광복</h2>
+      <p class="ending-sub">35년의 겨울이 끝나고, 마침내 봄이 왔다.</p>
+      <p class="ending-text">을사늑약의 눈물, 하얼빈의 총성, 봉오동과 청산리의 함성, 대전자령의 매복, 그리고 광복군의 깃발까지 — 겨레는 끝내 일어섰다. 오늘의 태극기는 그날의 피와 땀으로 피었다.</p>
+      <div class="ending-events" id="ending-events"></div>
+      <div class="stats-grid" id="ending-stats"></div>
+      <div class="panel-btns col">
+        <button id="btn-ending-again" class="btn primary" type="button">▶ 제1장부터 다시 거사</button>
+        <button id="btn-ending-title" class="btn ghost" type="button">타이틀로</button>
+      </div>
+    </div>
+  </div>
+
   <!-- 조직 도감 (모달) -->
   <div id="ov-codex" class="overlay overlay-modal" role="dialog" aria-label="조직 도감">
     <div class="panel codex-panel">
       <div class="codex-head">
         <h2>조직 도감</h2>
-        <span class="codex-progress" id="codex-progress">0 / 20</span>
+        <span class="codex-progress" id="codex-progress">0 / 25</span>
         <button id="btn-codex-close" class="tool-btn" type="button" aria-label="도감 닫기">✕</button>
       </div>
       <div class="codex-list" id="codex-list"></div>
@@ -212,23 +265,25 @@
         <button id="btn-help-close" class="tool-btn" type="button" aria-label="조작법 닫기">✕</button>
       </div>
       <div class="help-body">
-        <h3>① 동지 영입 (랜덤)</h3>
-        <p>하단 <b>동지 영입</b>을 누르면 군자금을 쓰고 빈 자리에 ★1 동지가 <b>무작위 직업</b>으로 합류합니다. 영입할수록 비용이 오릅니다.</p>
-        <h3>② 합성 (랜덤 진화)</h3>
-        <p><b>같은 ★</b> 동지 두 명을 <b>탭 → 탭</b> 또는 <b>드래그</b>로 합치면 ★+1 <b>랜덤 직업</b>으로 승급합니다(★1→★2→★3→★4→★5 전설). ★4·★5는 높은 확률로 <b>각성</b>해 전설 칭호와 강화 스킬을 얻습니다. 합성 가능한 동지는 금빛 테두리로 빛납니다.</p>
-        <h3>③ 작전 지령 카드 (3택)</h3>
-        <p>웨이브 3·6·9 클리어와 장 클리어 때 3장 중 1장을 고릅니다. 공격력·군자금·사거리·특수 효과가 영구히 쌓입니다.</p>
-        <h3>④ 직업 시너지</h3>
-        <p>같은 직업 2명: 📰 기자(군자금 +25%) · 🗂️ 자료수집(약점 피해 +10%p) · 🎯 사격전문(공격력 +25%) · 🕵️ 밀정전문(감속 +10%p). <b>4직업 모두 배치 = ⚔️ 거사 결성</b>(전체 공속 +20%, 치명타 +15%).</p>
-        <h3>⑤ 거사 스킬 · 사거리</h3>
-        <p>적을 때리면 <b>거사</b> 게이지가 차고, 100%에서 누르면 전장을 강타합니다. 동지를 탭하면 좌우 <b>사거리 열</b>이 표시됩니다.</p>
-        <h3>⑥ 직업 한눈에</h3>
-        <p>📰 <b>기자</b> — 군자금 생산 · 주변 공속 버프 · 호외 투척(광역)<br>🗂️ <b>자료수집</b> — 약점 표식(+25~50% 피해) · 치명타 보조<br>🎯 <b>사격전문</b> — 높은 단일 화력 · 거물 집중 저격 · ★3+ 관통탄<br>🕵️ <b>밀정전문</b> — 감속·기절 · 기습 치명타 · ★3+ 연막 파동</p>
+        <h3>① 동지 영입</h3>
+        <p>하단 <b>동지 영입</b>을 누르면 군자금을 쓰고 빈 자리에 1등급(<b>견습</b>) 동지가 5역할 중 무작위로 합류합니다.</p>
+        <h3>② 합성 — 같은 등급 두 명을 합친다</h3>
+        <p>같은 등급 동지 두 명을 <b>탭 → 탭</b> 또는 <b>드래그</b>로 합치면 다음 등급(견습→단원→정예→<b>영웅</b>)으로 진화합니다. <b>같은 역할끼리</b> 합치면 <b>70%</b> 확률로 그 역할을 유지! 3등급 두 명을 합치면 실존 영웅 10인 중 한 명이 탄생합니다.</p>
+        <h3>③ 5역할 · 시너지</h3>
+        <p>⚔️ 전사(돌격) · 🏹 궁수(저격) · 🕸️ 제어(속박) · ✨ 마법(광역) · 📣 소환(모금·지원). <b>같은 역할 2명</b> 배치 시 역할별 시너지, <b>5역할 모두 배치 = ✊ 대한독립군 결성</b>(전체 공속 +20% · 필살기 충전 +30%).</p>
+        <h3>④ 영웅 필살기</h3>
+        <p>영웅은 공격·시간 경과로 테두리 게이지가 차오릅니다. 100%가 되면 황금빛으로 빛나며 <b>자동 발동</b>(HUD <b>자동/수동</b> 토글, 단축키 A)하거나, 영웅을 <b>탭</b>해 직접 발동! 하단 <b>전체 거사</b> 버튼은 준비된 영웅의 필살기를 즉시 발동하고, 영웅이 없을 때는 팀 총공격을 터뜨립니다.</p>
+        <h3>⑤ 작전 지령 카드</h3>
+        <p>웨이브 2 클리어·보스 격퇴·장 클리어 때 3장 중 1장을 골라 공격력·공속·사거리·필살기 충전 등의 효과를 영구히 쌓습니다.</p>
+        <h3>⑥ 1905~1945 연표 — 4장 + 프롤로그</h3>
+        <p><b>0장 프롤로그</b>(1905 을사늑약 → 1909 하얼빈 의거 → 1910 경술국치) → <b>제1장</b> 1910년대 지하 조직화(보스: 헌병경찰 진압대장) → <b>제2장</b> 1920년대 만주 무장투쟁·의열단(봉오동 → 청산리) → <b>제3장</b> 1930년대 의거·한중 연합(대전자령) → <b>제4장</b> 1940년대 광복군·국내 진공(관동군 총공세 → 최종 보스 조선총독 → <b>1945.8.15 광복</b>).</p>
+        <h3>⑦ 조작</h3>
+        <p><b>모바일</b>: 탭 → 탭 합성, 드래그 합성, 영웅 탭으로 필살기 발동. <b>PC</b>: 마우스 합성, <b>F</b> 배속(1×/2×), <b>M</b> 음소거, <b>A</b> 자동 발동, <b>Esc</b> 일시정지·닫기. 동지를 탭하면 좌우 <b>사거리 열</b>이 표시됩니다.</p>
       </div>
     </div>
   </div>
 
 </div>
-<script type="module" src="game.js?v=3"></script>
+<script type="module" src="game.js?v=10"></script>
 </body>
 </html>

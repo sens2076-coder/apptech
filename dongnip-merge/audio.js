@@ -213,4 +213,118 @@ export class Sfx {
     });
     this._noise({ dur: 0.8, vol: 0.12, type: 'lowpass', freq: 200 });
   }
+
+  /* ── v2 추가: 필살기 · 영웅 사운드 ── */
+  magic() {
+    this._tone({ freq: 880, freq2: 1320, type: 'sine', dur: 0.11, vol: 0.05 });
+    this._tone({ freq: 1760, type: 'sine', dur: 0.08, vol: 0.025, delay: 0.04 });
+  }
+  slash() {
+    this._noise({ dur: 0.09, vol: 0.09, type: 'bandpass', freq: 1400, freq2: 500, q: 1.2 });
+  }
+  ultShot(pitch = 1) {
+    this._noise({ dur: 0.055, vol: 0.11, type: 'bandpass', freq: 2100 * pitch, q: 1.4 });
+    this._tone({ freq: 210 * pitch, freq2: 80, type: 'square', dur: 0.055, vol: 0.055 });
+    this._noise({ dur: 0.04, vol: 0.05, type: 'highpass', freq: 3600, delay: 0.01 });
+  }
+  ultVolley() {
+    for (let i = 0; i < 3; i++) {
+      this._noise({ dur: 0.05, vol: 0.085, type: 'bandpass', freq: 1700 + i * 300, q: 1.2, delay: i * 0.028 });
+      this._tone({ freq: 200 - i * 30, freq2: 80, type: 'square', dur: 0.05, vol: 0.045, delay: i * 0.028 });
+    }
+  }
+  ultBlast() {
+    this._noise({ dur: 0.95, vol: 0.42, type: 'lowpass', freq: 1500, freq2: 55 });
+    this._tone({ freq: 95, freq2: 26, type: 'sine', dur: 0.85, vol: 0.36 });
+    this._noise({ dur: 0.25, vol: 0.2, type: 'highpass', freq: 1800 });
+    this._tone({ freq: 220, freq2: 60, type: 'sawtooth', dur: 0.3, vol: 0.08, delay: 0.03 });
+  }
+  ultSnipe() {
+    this._noise({ dur: 0.07, vol: 0.36, type: 'highpass', freq: 2800 });
+    this._tone({ freq: 240, freq2: 40, type: 'sawtooth', dur: 0.14, vol: 0.16 });
+    this._tone({ freq: 70, freq2: 30, type: 'sine', dur: 0.9, vol: 0.34, delay: 0.04 });
+    this._noise({ dur: 0.9, vol: 0.16, type: 'lowpass', freq: 500, freq2: 80, delay: 0.04 });
+    this._tone({ freq: 2093, type: 'sine', dur: 0.5, vol: 0.03, delay: 0.1 });
+  }
+  ultReady() {
+    this._tone({ freq: 1318.51, type: 'triangle', dur: 0.12, vol: 0.07 });
+    this._tone({ freq: 1760, type: 'triangle', dur: 0.18, vol: 0.075, delay: 0.07 });
+    this._tone({ freq: 2637, type: 'sine', dur: 0.16, vol: 0.03, delay: 0.07 });
+  }
+  heroJoin() {
+    [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+      this._tone({ freq: f, type: 'triangle', dur: 0.4, vol: 0.11, delay: i * 0.07 });
+      this._tone({ freq: f * 2, type: 'sine', dur: 0.34, vol: 0.035, delay: i * 0.07 });
+    });
+    this._noise({ dur: 0.6, vol: 0.12, type: 'bandpass', freq: 500, freq2: 3200 });
+    this._tone({ freq: 98, freq2: 49, type: 'sine', dur: 0.7, vol: 0.26 });
+  }
+  ult(heroId) {
+    switch (heroId) {
+      case 'kimsangok':
+        for (let i = 0; i < 6; i++) this._tone({ freq: 210 - i * 12, freq2: 80, type: 'square', dur: 0.05, vol: 0.055, delay: i * 0.055 });
+        this._noise({ dur: 0.6, vol: 0.2, type: 'bandpass', freq: 1900, freq2: 900, q: 1.1 });
+        this._tone({ freq: 120, freq2: 50, type: 'sawtooth', dur: 0.5, vol: 0.12 });
+        [523.25, 659.25, 783.99].forEach((f, i) => this._tone({ freq: f, type: 'triangle', dur: 0.3, vol: 0.07, delay: 0.1 + i * 0.06 }));
+        break;
+      case 'yoonbonggil':
+        this._noise({ dur: 0.3, vol: 0.08, type: 'highpass', freq: 2500, freq2: 6000 });
+        this.ultBlast();
+        break;
+      case 'ahnjunggeun':
+        this._tone({ freq: 62, type: 'sawtooth', dur: 0.55, vol: 0.07 });
+        this._tone({ freq: 1240, freq2: 880, type: 'sine', dur: 0.5, vol: 0.03 });
+        this.ultSnipe();
+        break;
+      case 'hongbeomdo':
+        for (let i = 0; i < 3; i++) {
+          this._noise({ dur: 0.08, vol: 0.28, type: 'bandpass', freq: 2100 + i * 350, q: 1.2, delay: i * 0.15 });
+          this._tone({ freq: 300, freq2: 1300, type: 'sawtooth', dur: 0.14, vol: 0.05, delay: i * 0.15 + 0.02 });
+          this._tone({ freq: 130, freq2: 60, type: 'square', dur: 0.09, vol: 0.07, delay: i * 0.15 });
+        }
+        break;
+      case 'namjahyeon':
+        [110, 165, 220].forEach((f) => this._tone({ freq: f, freq2: f * 0.92, type: 'sine', dur: 1.25, vol: 0.1 }));
+        this._noise({ dur: 1.0, vol: 0.1, type: 'lowpass', freq: 380, freq2: 120 });
+        this._tone({ freq: 55, freq2: 45, type: 'sine', dur: 1.1, vol: 0.2 });
+        break;
+      case 'jeongjeonghwa':
+        this._noise({ dur: 0.7, vol: 0.13, type: 'bandpass', freq: 600, freq2: 2400, q: 0.8 });
+        [1046.5, 1318.51, 1567.98].forEach((f, i) => this._tone({ freq: f, type: 'sine', dur: 0.3, vol: 0.07, delay: 0.1 + i * 0.08 }));
+        this._tone({ freq: 1975.53, type: 'sine', dur: 0.14, vol: 0.05, delay: 0.34 });
+        this._tone({ freq: 2637.02, type: 'sine', dur: 0.2, vol: 0.045, delay: 0.4 });
+        break;
+      case 'kimgu':
+        [261.63, 329.63, 392, 523.25].forEach((f, i) => {
+          this._tone({ freq: f, type: 'sawtooth', dur: 0.85, vol: 0.055, delay: i * 0.05 });
+          this._tone({ freq: f * 2, type: 'triangle', dur: 0.7, vol: 0.05, delay: i * 0.05 });
+        });
+        this._tone({ freq: 98, freq2: 49, type: 'sine', dur: 0.7, vol: 0.3 });
+        this._tone({ freq: 2093, type: 'sine', dur: 0.8, vol: 0.04, delay: 0.3 });
+        break;
+      case 'songkijeong':
+        [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98, 2093].forEach((f, i) => {
+          this._tone({ freq: f, type: 'triangle', dur: 0.16, vol: 0.085, delay: i * 0.045 });
+        });
+        this._noise({ dur: 0.8, vol: 0.15, type: 'bandpass', freq: 500, freq2: 3200, q: 0.7 });
+        this._tone({ freq: 130.81, freq2: 196, type: 'sine', dur: 0.5, vol: 0.14 });
+        break;
+      case 'yugwansun':
+        [349.23, 440, 523.25, 698.46].forEach((f, i) => {
+          this._tone({ freq: f, type: 'sawtooth', dur: 0.7, vol: 0.06, delay: i * 0.03 });
+          this._tone({ freq: f * 2, type: 'triangle', dur: 0.55, vol: 0.06, delay: i * 0.03 });
+        });
+        this._noise({ dur: 1.4, vol: 0.1, type: 'bandpass', freq: 900, freq2: 1700, q: 0.6 });
+        this._tone({ freq: 261.63, freq2: 523.25, type: 'sine', dur: 0.9, vol: 0.09, delay: 0.15 });
+        break;
+      case 'kimjwajin':
+        this._tone({ freq: 98, freq2: 196, type: 'sawtooth', dur: 0.5, vol: 0.1 });
+        this._tone({ freq: 147, freq2: 294, type: 'sawtooth', dur: 0.5, vol: 0.09, delay: 0.32 });
+        this._noise({ dur: 0.4, vol: 0.12, type: 'bandpass', freq: 700, q: 0.8 });
+        this.ultVolley();
+        break;
+      default:
+        this.skill();
+    }
+  }
 }

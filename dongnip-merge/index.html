@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>독립군 머지: 거사 — 1919 경성 머지 디펜스 | 한 판 3분 무료 웹게임</title>
+<meta name="description" content="1919년 경성. 동지를 모아 결사대를 키우고, 같은 ★ 동지를 합성해 4직업 시너지를 이루어 총독부의 거물들을 암살하라! 랜덤 영입·랜덤 합성·랜덤 각성, 3장 스토리의 머지 디펜스 웹게임.">
+<meta name="keywords" content="독립군 머지, 거사, 머지 디펜스, 1919 경성, 웹게임, 무료 게임, 타워 디펜스, 머지 게임, 캐주얼 게임, 모바일 게임">
+<meta name="author" content="sens2076-coder">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#070b16">
+<meta name="color-scheme" content="dark">
+<link rel="canonical" href="https://sens2076-coder.github.io/apptech/dongnip-merge/">
+
+<!-- Open Graph -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="독립군 머지: 거사">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:url" content="https://sens2076-coder.github.io/apptech/dongnip-merge/">
+<meta property="og:title" content="독립군 머지: 거사 — 1919 경성 머지 디펜스">
+<meta property="og:description" content="동지를 모아 결사대를 키우고, 랜덤 합성·각성으로 거물을 암살하라! 한 판 3분 머지 디펜스.">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="독립군 머지: 거사 — 1919 경성 머지 디펜스">
+<meta name="twitter:description" content="랜덤 영입·랜덤 합성·랜덤 각성, 4직업 시너지, 3장 스토리 거물 암살 작전. 무료 웹게임.">
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="독립군 머지">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="app">
+
+  <!-- 상단 HUD -->
+  <header id="hud">
+    <div class="hud-top">
+      <div class="chap-box">
+        <span class="chap-num" id="chap-num">제1장</span>
+        <span class="chap-title" id="chap-title">종로의 작은 인쇄소</span>
+      </div>
+      <span class="org-badge" id="org-badge">안가 결사대</span>
+      <div class="hud-tools">
+        <button id="btn-speed" class="tool-btn" type="button" aria-label="배속 전환" title="배속 (F)">1×</button>
+        <button id="btn-mute" class="tool-btn" type="button" aria-label="효과음 켜기/끄기" title="효과음 (M)">🔊</button>
+        <button id="btn-pause" class="tool-btn" type="button" aria-label="일시정지" title="일시정지 (Esc)">⏸</button>
+      </div>
+    </div>
+    <div class="wave-line">
+      <div class="wave-track"><div class="wave-fill" id="wave-fill"></div></div>
+      <span class="wave-label" id="wave-label">웨이브 1/12 · 1/4</span>
+    </div>
+    <div class="hud-bottom">
+      <div class="hp-box">
+        <span class="hp-ico">🏠</span><span class="hp-nm">안가</span>
+        <div class="hp-track"><div id="hp-fill"></div></div>
+        <b id="hp-num">20</b>
+      </div>
+      <div class="gold-box"><span class="gold-ico">💰</span><b id="gold-num">70</b></div>
+      <button id="btn-codex" class="tool-btn" type="button" aria-label="조직 도감" title="조직 도감">📖</button>
+    </div>
+  </header>
+
+  <!-- 전장 + 배치 보드 -->
+  <main id="stage">
+    <canvas id="game" width="390" height="600" aria-label="독립군 머지: 거사 전장"></canvas>
+
+    <div id="boss-bar" class="boss-bar hidden" aria-hidden="true">
+      <div class="boss-top"><span class="bt-tag">거물</span><b id="boss-name"></b><span id="boss-hp-txt"></span></div>
+      <div class="boss-track"><div id="boss-fill"></div></div>
+    </div>
+
+    <div id="boss-alert" class="boss-alert hidden" aria-hidden="true">
+      <span class="ba-ico">⚠</span>
+      <div class="ba-txt"><b id="boss-alert-title">거물 출현!</b><small id="boss-alert-sub">암살 작전 개시</small></div>
+    </div>
+
+    <div id="toast" class="toast hidden" aria-live="polite"></div>
+    <div id="coach" class="coach hidden"></div>
+  </main>
+
+  <!-- 하단 컨트롤 -->
+  <footer id="controls">
+    <div id="synergy-row" class="synergy-row"></div>
+    <div class="action-row">
+      <button id="btn-recruit" class="btn-recruit" type="button" aria-label="동지 영입">
+        <span class="br-ico">🤝</span>
+        <span class="br-main">동지 영입</span>
+        <span class="br-cost" id="recruit-cost">💰 12</span>
+      </button>
+      <button id="btn-tidy" class="btn-tidy" type="button" aria-label="합성 가능한 동지 정리">
+        <span class="bt-ico">🔀</span>
+        <span class="bt-txt">정리</span>
+        <span id="tidy-count" class="bt-badge">0</span>
+      </button>
+      <button id="btn-skill" class="btn-skill" type="button" aria-label="거사 스킬 발동">
+        <i id="skill-fill" class="skill-fill"></i>
+        <span class="bs-ico">🧨</span>
+        <span class="bs-txt">거사</span>
+        <span id="skill-pct" class="bs-pct">0%</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- 타이틀 -->
+  <div id="ov-title" class="overlay overlay-title show" role="dialog" aria-label="타이틀">
+    <div class="title-wrap">
+      <div class="title-era">1919 · 京城 · 경성</div>
+      <h1 class="title-main"><span class="tm-top">독립군 머지</span><span class="tm-sub">거사</span></h1>
+      <p class="title-tagline">동지를 모아 결사대를 키우고,<br>총독부의 <b>거물</b>들을 암살하라!</p>
+      <div class="title-feats">
+        <span>⏳ 한 판 3분</span><span>🧩 랜덤 영입·합성·각성</span><span>🎯 4직업 시너지</span>
+      </div>
+      <div class="title-record" id="title-record">최고 도달 제1장 · 최고 점수 0</div>
+      <button id="btn-start" class="btn primary big" type="button">▶ 제1장 거사 개시</button>
+      <div class="title-chapters" id="title-chapters"></div>
+      <div class="title-links">
+        <button id="btn-title-codex" class="btn ghost" type="button">📖 조직 도감</button>
+        <button id="btn-title-help" class="btn ghost" type="button">❓ 조작법</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 스토리 브리핑 -->
+  <div id="ov-brief" class="overlay" role="dialog" aria-label="작전 브리핑">
+    <div class="panel brief-panel">
+      <div class="brief-head">
+        <span class="brief-chap" id="brief-chap">제1장</span>
+        <span class="brief-org" id="brief-org">안가 결사대</span>
+      </div>
+      <h2 class="brief-title" id="brief-title">종로의 작은 인쇄소</h2>
+      <div class="brief-dialogue" id="brief-dialogue"></div>
+      <div class="brief-enemy" id="brief-enemy"></div>
+      <div class="panel-btns">
+        <button id="btn-brief-skip" class="btn ghost" type="button">건너뛰기</button>
+        <button id="btn-brief-go" class="btn primary" type="button">거사 개시 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 장 클리어 호외 -->
+  <div id="ov-cut" class="overlay" role="dialog" aria-label="호외">
+    <div class="panel cut-panel">
+      <div class="hoewoe-banner"><span class="hb-big">호외</span><span class="hb-sub">號外</span></div>
+      <h2 class="cut-title" id="cut-title">거물 격퇴!</h2>
+      <div class="cut-lines" id="cut-lines"></div>
+      <div class="cut-ally hidden" id="cut-ally"></div>
+      <div class="panel-btns">
+        <button id="btn-cut-go" class="btn primary" type="button">다음 장으로 ▶</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 작전 지령 카드 3택 -->
+  <div id="ov-card" class="overlay" role="dialog" aria-label="작전 지령 선택">
+    <div class="panel card-panel">
+      <div class="card-kicker">작전 지령</div>
+      <h2 class="card-title">지령서 한 장을 선택하시오</h2>
+      <div id="card-list" class="card-list"></div>
+    </div>
+  </div>
+
+  <!-- 일시정지 -->
+  <div id="ov-pause" class="overlay" role="dialog" aria-label="일시정지">
+    <div class="panel pause-panel">
+      <div class="card-kicker">일시정지</div>
+      <h2 class="card-title">작전 중지</h2>
+      <div id="pause-stats" class="stats-grid"></div>
+      <div id="pause-synergy" class="pause-syn"></div>
+      <div class="panel-btns col">
+        <button id="btn-resume" class="btn primary" type="button">계속하기 ▶</button>
+        <button id="btn-pause-codex" class="btn ghost" type="button">📖 조직 도감</button>
+        <button id="btn-retry" class="btn ghost" type="button">이 장 다시 도전</button>
+        <button id="btn-pause-title" class="btn ghost" type="button">타이틀로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 결과 -->
+  <div id="ov-result" class="overlay" role="dialog" aria-label="거사 결과">
+    <div class="panel result-panel">
+      <div class="result-stamp" id="result-stamp">실패</div>
+      <h2 id="result-title">거사 실패</h2>
+      <p id="result-desc"></p>
+      <div class="stats-grid" id="result-stats"></div>
+      <div class="panel-btns col">
+        <button id="btn-result-retry" class="btn primary" type="button">다시 도전 ▶</button>
+        <button id="btn-result-title" class="btn ghost" type="button">타이틀로</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 조직 도감 (모달) -->
+  <div id="ov-codex" class="overlay overlay-modal" role="dialog" aria-label="조직 도감">
+    <div class="panel codex-panel">
+      <div class="codex-head">
+        <h2>조직 도감</h2>
+        <span class="codex-progress" id="codex-progress">0 / 20</span>
+        <button id="btn-codex-close" class="tool-btn" type="button" aria-label="도감 닫기">✕</button>
+      </div>
+      <div class="codex-list" id="codex-list"></div>
+      <div class="codex-detail" id="codex-detail"></div>
+    </div>
+  </div>
+
+  <!-- 조작법 (모달) -->
+  <div id="ov-help" class="overlay overlay-modal" role="dialog" aria-label="조작법">
+    <div class="panel help-panel">
+      <div class="codex-head">
+        <h2>조작법 · 거사 안내</h2>
+        <button id="btn-help-close" class="tool-btn" type="button" aria-label="조작법 닫기">✕</button>
+      </div>
+      <div class="help-body">
+        <h3>① 동지 영입 (랜덤)</h3>
+        <p>하단 <b>동지 영입</b>을 누르면 군자금을 쓰고 빈 자리에 ★1 동지가 <b>무작위 직업</b>으로 합류합니다. 영입할수록 비용이 오릅니다.</p>
+        <h3>② 합성 (랜덤 진화)</h3>
+        <p><b>같은 ★</b> 동지 두 명을 <b>탭 → 탭</b> 또는 <b>드래그</b>로 합치면 ★+1 <b>랜덤 직업</b>으로 승급합니다(★1→★2→★3→★4→★5 전설). ★4·★5는 높은 확률로 <b>각성</b>해 전설 칭호와 강화 스킬을 얻습니다. 합성 가능한 동지는 금빛 테두리로 빛납니다.</p>
+        <h3>③ 작전 지령 카드 (3택)</h3>
+        <p>웨이브 3·6·9 클리어와 장 클리어 때 3장 중 1장을 고릅니다. 공격력·군자금·사거리·특수 효과가 영구히 쌓입니다.</p>
+        <h3>④ 직업 시너지</h3>
+        <p>같은 직업 2명: 📰 기자(군자금 +25%) · 🗂️ 자료수집(약점 피해 +10%p) · 🎯 사격전문(공격력 +25%) · 🕵️ 밀정전문(감속 +10%p). <b>4직업 모두 배치 = ⚔️ 거사 결성</b>(전체 공속 +20%, 치명타 +15%).</p>
+        <h3>⑤ 거사 스킬 · 사거리</h3>
+        <p>적을 때리면 <b>거사</b> 게이지가 차고, 100%에서 누르면 전장을 강타합니다. 동지를 탭하면 좌우 <b>사거리 열</b>이 표시됩니다.</p>
+        <h3>⑥ 직업 한눈에</h3>
+        <p>📰 <b>기자</b> — 군자금 생산 · 주변 공속 버프 · 호외 투척(광역)<br>🗂️ <b>자료수집</b> — 약점 표식(+25~50% 피해) · 치명타 보조<br>🎯 <b>사격전문</b> — 높은 단일 화력 · 거물 집중 저격 · ★3+ 관통탄<br>🕵️ <b>밀정전문</b> — 감속·기절 · 기습 치명타 · ★3+ 연막 파동</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+<script type="module" src="game.js?v=1"></script>
+</body>
+</html>

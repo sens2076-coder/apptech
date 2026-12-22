@@ -2,8 +2,8 @@
 //  경성 독립투사 — 1928 경성 누아르 탑다운 잠입·추격 활극
 //  part 1: 코어 · 입력 · 기록 · 미니맵
 // ═══════════════════════════════════════════════════════════════
-import { AudioEngine, clamp } from './audio.js?v=3';
-import * as W from './world.js?v=3';
+import { AudioEngine, clamp } from './audio.js?v=4';
+import * as W from './world.js?v=4';
 
 const POI = W.POI;
 const PLAYER_R = 12;

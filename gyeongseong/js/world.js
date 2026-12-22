@@ -195,9 +195,9 @@ export const POLICE_ROUTES = [
   { id: 'park', pts: [[2900, 620], [2900, 825]], pause: 1.4 },
   { id: 'euljiro', pts: [[800, 1762], [1450, 1762], [1450, 1788], [800, 1788]], pause: 0.9 },
   { id: 'station', pts: [[1500, 2250], [1780, 2250], [1780, 2330], [1500, 2330]], pause: 1.1 },
-  { id: 'jongno-west', pts: [[600, 1010], [1000, 1010], [1000, 1085], [600, 1085]], pause: 1.0 },
+  { id: 'jongno-west', pts: [[1000, 1085], [600, 1085], [600, 1010], [1000, 1010]], pause: 1.0 },
   { id: 'jongno-east', pts: [[2650, 1010], [3050, 1010], [3050, 1085], [2650, 1085]], pause: 1.0 },
-  { id: 'station-road', pts: [[590, 1230], [590, 1590]], pause: 1.3 },
+  { id: 'station-road', pts: [[590, 1590], [590, 1230]], pause: 1.3 },
 ];
 
 // ───────────────────────── 충돌용 솔리드 ─────────────────────────
@@ -209,7 +209,7 @@ for (let i = 0; i < BUILDINGS.length; i++) {
 }
 for (let i = 0; i < WALLS.length; i++) RECT_SOLIDS.push({ x: WALLS[i].x, y: WALLS[i].y, w: WALLS[i].w, h: WALLS[i].h, kind: 'wall' });
 for (let i = 0; i < CRATES.length; i++) RECT_SOLIDS.push({ x: CRATES[i].x, y: CRATES[i].y, w: CRATES[i].w, h: CRATES[i].h, kind: 'crate' });
-for (let i = 0; i < LAMPS.length; i++) CIRCLE_SOLIDS.push({ x: LAMPS[i][0], y: LAMPS[i][1], r: 6, kind: 'lamp' });
+for (let i = 0; i < LAMPS.length; i++) CIRCLE_SOLIDS.push({ x: LAMPS[i][0], y: LAMPS[i][1], r: 4, kind: 'lamp' });
 for (let i = 0; i < TREES.length; i++) CIRCLE_SOLIDS.push({ x: TREES[i][0], y: TREES[i][1], r: 9, kind: 'tree' });
 for (let i = 0; i < PLANTERS.length; i++) CIRCLE_SOLIDS.push({ x: PLANTERS[i].x, y: PLANTERS[i].y, r: PLANTERS[i].r, kind: 'planter' });
 

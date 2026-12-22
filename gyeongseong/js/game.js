@@ -2,8 +2,8 @@
 //  경성 독립투사 — 1928 경성 누아르 탑다운 잠입·추격 활극
 //  part 1: 코어 · 입력 · 기록 · 미니맵
 // ═══════════════════════════════════════════════════════════════
-import { AudioEngine, clamp } from './audio.js?v=1';
-import * as W from './world.js?v=1';
+import { AudioEngine, clamp } from './audio.js?v=2';
+import * as W from './world.js?v=2';
 
 const POI = W.POI;
 const PLAYER_R = 12;
@@ -85,7 +85,7 @@ const G = {
   state: 'title', missionId: 1, selectedMission: 1, time: 0,
   wanted: 0, suspicion: 0, coolTimer: 0, seenTimer: 99, escalateTimer: 0,
   shake: 0, shakeT: 0, hitFlash: 0, titleT: 0, promptAct: null,
-  fps: 60, frameMs: 16, result: null, toastT: 0, bannerT: 0, damageTaken: 0
+  fps: 60, frameMs: 16, result: null, toastT: 0, bannerT: 0, damageTaken: 0, graceT: 0
 };
 const cam = { x: 1450, y: 880, zoom: 1 };
 const player = {
@@ -557,7 +557,7 @@ function resetWorld(missionId) {
   }
   tram.x = W.TRAM.startX; tram.dir = 1; tram.waitT = 0; tram.bellT = 1.5; tram.moving = true;
   G.time = 0; G.suspicion = 0; G.coolTimer = 0; G.seenTimer = 99; G.escalateTimer = 0;
-  G.shake = 0; G.shakeT = 0; G.hitFlash = 0; G.damageTaken = 0; G.wanted = 0; G.promptAct = null;
+  G.shake = 0; G.shakeT = 0; G.hitFlash = 0; G.damageTaken = 0; G.wanted = 0; G.promptAct = null; G.graceT = 0;
   audio.stopEngine();
 }
 
@@ -648,8 +648,8 @@ function damagePlayer(amount, kind, sx, sy) {
   audio.hit();
   if (sx != null) {
     const l = Math.hypot(player.x - sx, player.y - sy) || 1;
-    player.x += (player.x - sx) / l * 24; player.y += (player.y - sy) / l * 24;
-    player.invuln = 0.6;
+    player.x += (player.x - sx) / l * 14; player.y += (player.y - sy) / l * 14;
+    player.invuln = 0.75;
   }
   addFloater(player.x, player.y - 26, '-' + Math.round(amount), '#ff8d7a', 14);
   if (player.health <= 0) { player.health = 0; finishMission(false, '체포'); }
@@ -938,6 +938,11 @@ function updatePolice(dt) {
       if (G.wanted > 0 && (sees || p.suspT > 1.2)) { p.state = 'chase'; p.searchT = 0; }
       if (p.suspT < -1.4 || (G.wanted === 0 && p.saw < 0.05 && p.suspT < 0)) { p.state = 'patrol'; p.wp = nearestWaypoint(p); p.pauseT = 0.4; }
     } else if (p.state === 'chase') {
+      if (G.graceT > 0) {
+        // 출동 유예: 호각만 불고 제자리에서 노려본다
+        p.facing = turnToward(p.facing, toPlayer, dt * 5);
+        continue;
+      }
       const tx = p.lastKnown ? p.lastKnown.x : px, ty = p.lastKnown ? p.lastKnown.y : py;
       const td = Math.hypot(tx - p.x, ty - p.y);
       if (td > 20) {
@@ -958,7 +963,7 @@ function updatePolice(dt) {
       }
       if (d < 36 && p.attackCd <= 0 && !player.inCar) {
         p.attackCd = 0.95;
-        damagePlayer(13, 'melee', p.x, p.y);
+        damagePlayer(10, 'melee', p.x, p.y);
       }
       if (G.wanted === 0) { p.state = 'patrol'; p.wp = nearestWaypoint(p); }
     }
@@ -977,7 +982,7 @@ function updatePolice(dt) {
     G.suspicion = Math.min(1, G.suspicion + dt * 0.8);
     if (G.wanted < 3) {
       G.escalateTimer += dt;
-      if (G.escalateTimer > 8.5) { const nw = G.wanted + 1; G.escalateTimer = 0; setWanted(nw, { x: px, y: py }, true); }
+      if (G.escalateTimer > 11) { const nw = G.wanted + 1; G.escalateTimer = 0; setWanted(nw, { x: px, y: py }, true); }
     }
   } else if (G.wanted > 0) {
     G.escalateTimer = Math.max(0, G.escalateTimer - dt * 0.7);
@@ -1046,8 +1051,8 @@ function updatePoliceCars(dt) {
     } else if (c.revT <= 0) c.stuckT = 0;
     if (!player.inCar && d < 48) {
       if (c.ramCd <= 0 && Math.abs(c.fSpeed) > 55) {
-        c.ramCd = 1.3;
-        damagePlayer(17, 'car', c.x, c.y);
+        c.ramCd = 1.5;
+        damagePlayer(14, 'car', c.x, c.y);
         audio.crash(); addShake(0.42);
       }
     }
@@ -1268,7 +1273,7 @@ function computeInteract() {
       }
     }
   }
-  const c = nearestCar(84);
+  const c = nearestCar(ms.id === 3 && ms.step === 0 ? 120 : 84);
   if (c) {
     const lbl = (ms.id === 3 && ms.step === 0) ? '자동차 탈취 (탑승)' : '자동차 탑승 (훔치기)';
     return { label: lbl, short: '탑승', key: 'E', run: function () { enterCar(c); } };
@@ -1623,8 +1628,10 @@ function drawPlayer(g, t) {
   // 롤링 중 흐림
   if (rolling) g.globalAlpha = 0.8;
   // 롱코트
-  g.fillStyle = '#2d3d62';
+  g.fillStyle = '#34477a';
   g.beginPath(); g.ellipse(0, 0, 10.5, 12.5, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = 'rgba(190,212,255,.5)'; g.lineWidth = 1.4;
+  g.beginPath(); g.ellipse(0, 0, 10.5, 12.5, 0, 0, Math.PI * 2); g.stroke();
   g.fillStyle = 'rgba(255,255,255,.13)';
   g.beginPath(); g.ellipse(-2, -2, 6, 7, 0, 0, Math.PI * 2); g.fill();
   // 붉은 목도리
@@ -1745,6 +1752,12 @@ function drawLights(g, t) {
       g.globalAlpha = 0.55;
       drawGlowCircle(g, c.x, c.y, 70, 'rgba(255,86,64,0.8)');
     }
+  }
+  // 플레이어 위치 보조광(아주 은은하게)
+  if (!player.inCar) {
+    g.globalAlpha = 0.5;
+    drawGlowCircle(g, player.x, player.y, 52, 'rgba(255,225,170,0.22)');
+    g.globalAlpha = 1;
   }
   // 총알 궤적 빛
   g.globalAlpha = 1;
@@ -2051,6 +2064,7 @@ function startMission(n) {
   el.resultScreen.classList.add('hidden');
   el.howto.classList.add('hidden');
   el.toast.classList.remove('show');
+  el.toast.innerHTML = '';
   el.hud.classList.remove('hidden');
   el.chapter.textContent = mission.chapter;
   el.missionTitle.textContent = mission.title;
@@ -2060,7 +2074,11 @@ function startMission(n) {
   updateHud();
   showBanner(mission.chapter, mission.title, mission.sub);
   audio.alert();
-  if (mission.startWanted > 0) setWanted(mission.startWanted, { x: player.x, y: player.y }, true);
+  if (mission.startWanted > 0) {
+    G.graceT = 2.4;
+    setWanted(mission.startWanted, { x: player.x, y: player.y }, true);
+    toast('순찰대가 곧 들이닥친다 — 지금 바로 자동차를 탈취해라!', 'warn', 2.6);
+  }
   lastNow = 0;
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
 }
@@ -2101,6 +2119,7 @@ function togglePause(pause) {
 // ───────────────────────── 메인 업데이트 ─────────────────────────
 function update(dt) {
   G.time += dt;
+  if (G.graceT > 0) G.graceT -= dt;
   if (G.toastT > 0) G.toastT -= dt;
   if (G.shakeT > 0) G.shakeT -= dt;
   if (G.hitFlash > 0) G.hitFlash -= dt;

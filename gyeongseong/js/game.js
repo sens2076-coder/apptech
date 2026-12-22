@@ -2,8 +2,8 @@
 //  경성 독립투사 — 1928 경성 누아르 탑다운 잠입·추격 활극
 //  part 1: 코어 · 입력 · 기록 · 미니맵
 // ═══════════════════════════════════════════════════════════════
-import { AudioEngine, clamp } from './audio.js?v=4';
-import * as W from './world.js?v=4';
+import { AudioEngine, clamp } from './audio.js?v=5';
+import * as W from './world.js?v=5';
 
 const POI = W.POI;
 const PLAYER_R = 12;
@@ -1497,8 +1497,10 @@ function drawTram(g, t) {
   // 번호판
   g.fillStyle = '#1c1408'; g.fillRect(62, -8, 22, 16);
   g.strokeStyle = 'rgba(231,184,102,.6)'; g.lineWidth = 1; g.strokeRect(62.5, -7.5, 21, 15);
+  g.save(); g.translate(73, 0); g.scale(tram.dir < 0 ? -1 : 1, 1);
   g.fillStyle = '#ffd996'; g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('3호', 73, 0.5);
+  g.fillText('3호', 0, 0.5);
+  g.restore();
   // 앞 범퍼 · 헤드라이트
   g.fillStyle = '#141720'; g.fillRect(93, -15, 4, 30);
   g.fillStyle = '#fff3c8'; g.beginPath(); g.arc(95, 0, 4.5, 0, Math.PI * 2); g.fill();
@@ -1796,14 +1798,15 @@ function drawScreenGuides(t) {
       const hw = view.w / 2 - m, hh = view.h / 2 - m - 40;
       const t1 = Math.min(hw / Math.max(1e-3, Math.abs(Math.cos(ang))), hh / Math.max(1e-3, Math.abs(Math.sin(ang))));
       const ax = cx + Math.cos(ang) * t1, ay = cy + Math.sin(ang) * t1;
+      const ayFix = (ax > view.w - 250 && ay < 290) ? 290 : ay;
       const dist = Math.hypot(mk.x - player.x, mk.y - player.y);
       const col = mk.color === 'green' ? '#74d695' : '#ffd166';
-      ctx.save(); ctx.translate(ax, ay); ctx.rotate(ang);
+      ctx.save(); ctx.translate(ax, ayFix); ctx.rotate(ang);
       ctx.fillStyle = col; ctx.strokeStyle = 'rgba(0,0,0,.75)'; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(15, 0); ctx.lineTo(-8, 9); ctx.lineTo(-3, 0); ctx.lineTo(-8, -9); ctx.closePath();
       ctx.fill(); ctx.stroke();
       ctx.restore();
-      const lx = ax - Math.cos(ang) * 26, ly = ay - Math.sin(ang) * 26;
+      const lx = ax - Math.cos(ang) * 26, ly = ayFix - Math.sin(ang) * 26;
       ctx.font = '700 12px "Malgun Gothic",sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
       ctx.fillStyle = 'rgba(0,0,0,.8)'; ctx.fillText(Math.round(dist / 10) + 'm', lx + 1, ly + 1);
       ctx.fillStyle = col; ctx.fillText(Math.round(dist / 10) + 'm', lx, ly);

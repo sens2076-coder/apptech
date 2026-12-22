@@ -246,6 +246,7 @@ export function resolveWorld(x, y, r) {
   }
   for (let i = 0; i < CIRCLE_SOLIDS.length; i++) {
     const c = CIRCLE_SOLIDS[i];
+    if (c.kind === 'lamp' && r > 14) continue; // 차량은 가로등 기둥을 스친 채 지나간다
     const dx = x - c.x, dy = y - c.y;
     const rr = r + c.r;
     const d2 = dx * dx + dy * dy;

@@ -1,10 +1,10 @@
 // 독립군 머지 v2: 영웅전 — 1905~1945 겨레의 머지 디펜스
 // 순수 HTML5 Canvas + DOM + Web Audio. 외부 라이브러리 0.
-import { Sfx } from './audio.js?v=10';
+import { Sfx } from './audio.js?v=11';
 import {
   ROLES, ROLE_KEYS, HEROES, HERO_LIST, HEROES_BY_ROLE, GRADE_TITLES, GRADE_NAMES,
   drawHeroArt, drawGradeAvatar, drawTaegeuk, drawTaegeukgi,
-} from './heroes.js?v=10';
+} from './heroes.js?v=11';
 
 const sfx = new Sfx();
 

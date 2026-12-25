@@ -12,6 +12,7 @@ export class AudioEngine {
     this.engineLevel = 0;
     this.lastStepAt = 0;
     this.tramAt = 0;
+    this.rainNodes = null;
   }
 
   init() {
@@ -240,6 +241,51 @@ export class AudioEngine {
 
   skid() {
     this.noise({ freq: 1700, to: 900, q: 5, dur: 0.25, vol: 0.1, filter: 'bandpass' });
+  }
+
+  // ── 3D 리뉴얼 추가 효과음 ──
+  // 밤비 앰비언스 (루프)
+  startRain() {
+    if (!this.ctx || this.rainNodes || !this.noiseBuf) return;
+    try {
+      const t = this._now();
+      const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
+      const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1500; lp.Q.value = 0.4;
+      const hp = this.ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 320;
+      const g = this.ctx.createGain(); g.gain.value = 0.0001;
+      src.connect(lp); lp.connect(hp); hp.connect(g); g.connect(this.master);
+      src.start(t);
+      g.gain.setTargetAtTime(0.05, t, 1.4);
+      this.rainNodes = { src: src, g: g };
+    } catch (e) { this.rainNodes = null; }
+  }
+
+  // 금속성 베기 휘두름 (1·2콤보 가볍게, 3콤보 묵직하게)
+  slash(combo) {
+    this.noise({ freq: combo === 3 ? 2400 : 3100, to: 600, q: 1.5, dur: combo === 3 ? 0.3 : 0.2, vol: 0.36, filter: 'bandpass', attack: 0.03 });
+    this.tone({ freq: combo === 3 ? 330 : 540, to: combo === 3 ? 110 : 240, dur: 0.18, vol: 0.14, type: combo === 3 ? 'sawtooth' : 'triangle', lowpass: 2400, delay: 0.02 });
+    this.noise({ freq: 6200, q: 3, dur: 0.07, vol: 0.12, filter: 'highpass', delay: 0.04 });
+    if (combo === 3) this.tone({ freq: 120, to: 46, dur: 0.28, vol: 0.32, type: 'square', lowpass: 700, delay: 0.08 });
+  }
+
+  // 묵직한 타격 (보스 철퇴·착지)
+  thud() {
+    this.noise({ freq: 260, to: 60, q: 0.6, dur: 0.26, vol: 0.5, filter: 'lowpass' });
+    this.tone({ freq: 92, to: 34, dur: 0.3, vol: 0.36, type: 'triangle' });
+    this.noise({ freq: 2200, to: 800, q: 1.2, dur: 0.1, vol: 0.16, filter: 'bandpass', delay: 0.01 });
+  }
+
+  // 나무상자 부서짐 (파편)
+  crateBreak() {
+    this.noise({ freq: 950, to: 180, q: 0.8, dur: 0.3, vol: 0.44, filter: 'lowpass' });
+    this.noise({ freq: 3200, to: 1200, q: 1.6, dur: 0.18, vol: 0.22, filter: 'bandpass', delay: 0.02 });
+    this.tone({ freq: 240, to: 68, dur: 0.2, vol: 0.16, type: 'square', lowpass: 800 });
+  }
+
+  // 보스 철퇴 예고 (낮게 고조되는 윙윙)
+  bossWindup() {
+    this.tone({ freq: 70, to: 150, dur: 0.85, vol: 0.2, type: 'sawtooth', lowpass: 420, attack: 0.35 });
+    this.noise({ freq: 300, to: 1100, q: 2, dur: 0.85, vol: 0.12, filter: 'bandpass', attack: 0.5 });
   }
 }
 
